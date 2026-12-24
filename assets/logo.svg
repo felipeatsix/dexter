@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="dexter">
+<rect width="512" height="512" rx="116" fill="#22d3ee"/>
+  <defs>
+    <linearGradient id="lens" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c7d2fe"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#0b1020" stroke-linecap="round" fill="none">
+    <path d="M 70 238 L 36 222" stroke-width="22"/>
+    <path d="M 442 238 L 476 222" stroke-width="22"/>
+    <path d="M 234 246 Q 256 220 278 246" stroke-width="20"/>
+  </g>
+  <g stroke="#0b1020" stroke-width="26" fill="url(#lens)">
+    <circle cx="156" cy="256" r="80"/>
+    <circle cx="356" cy="256" r="80"/>
+  </g>
+  <g stroke="#ffffff" stroke-linecap="round" fill="none" opacity="0.95">
+    <path d="M 110 238 A 50 50 0 0 1 148 202" stroke-width="16"/>
+    <path d="M 310 238 A 50 50 0 0 1 348 202" stroke-width="16"/>
+  </g>
+</svg>
