@@ -80,5 +80,3 @@ If the generic edit is left with no kind, ask the user whether to remove the fea
 
 Say what the feature does, which kinds left the generic edit (or that none did), what was tested and what was not
 (nothing here runs against a real cluster: suggest one manual run on a dev cluster). Do not commit unless asked.
-Then ask whether to update the skwad lesson about dexter (`lessons/developer-experience/dexter-safe-configmap-edits`
-in the skwad repository).

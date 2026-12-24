@@ -1,0 +1,34 @@
+name: Feature request
+description: A chore dexter should handle, or a change to how it behaves.
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! If you plan to build it yourself, say so: we can
+        agree on the design here before you write code.
+  - type: textarea
+    id: chore
+    attributes:
+      label: The chore
+      description: What do you do today, and how? For example, the kubectl commands you run.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What dexter should do
+      description: Which kinds it changes, what it should check before patching, and what it should wait for or show afterwards.
+    validations:
+      required: true
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to build it?
+      options:
+        - Yes, I'd like to open the pull request
+        - Maybe, with some guidance
+        - No
+    validations:
+      required: true

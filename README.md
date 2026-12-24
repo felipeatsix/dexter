@@ -500,6 +500,15 @@ The generic edit ("Object · edit spec") covers the kinds in `objects.Kinds`
 until a feature of their own does: a feature that covers a kind removes it from
 that list, with its notes, follow-up, tests and README mention.
 
+## Contributing
+
+Contributions are welcome: bug reports, ideas for chores dexter should handle,
+fixes and new features. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to set
+up (only Go is needed: the tests use a fake kubectl), what to check, and how
+pull requests are reviewed and merged. Everyone taking part follows the
+[code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as
+[SECURITY.md](SECURITY.md) says.
+
 ## License
 
 dexter is licensed under the [Apache License 2.0](LICENSE).
