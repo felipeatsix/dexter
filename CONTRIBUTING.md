@@ -1,8 +1,9 @@
 # Contributing to dexter
 
-Thanks for wanting to help. dexter makes Kubernetes chores careful: each change
-is backed up, checked, dry-run on the server, confirmed, applied with a guard,
-verified, and can be rolled back. Contributions that keep it that way are
+Thanks for wanting to help. dexter is an interactive terminal app for changing
+resources in a live Kubernetes cluster carefully: each change is backed up,
+checked, dry-run on the server, confirmed, applied with a guard, verified, and
+can be rolled back. Contributions that keep it that way are
 welcome: bug reports, ideas for chores dexter should handle, fixes, new
 features and clearer docs.
 

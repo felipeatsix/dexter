@@ -5,7 +5,7 @@
 [project]
 site_name = "dexter"
 site_url = "https://felipeatsix.github.io/dexter/"
-site_description = "Kubernetes chores, done carefully: an interactive terminal helper that backs up, checks, dry-runs, confirms, patches, verifies and rolls back every change it makes."
+site_description = "dexter is an interactive terminal app for changing resources in a live Kubernetes cluster carefully: every change gets a backup, checks, a server dry run, your confirmation, a guarded patch, verification and a one-step rollback."
 repo_url = "https://github.com/felipeatsix/dexter"
 repo_name = "felipeatsix/dexter"
 edit_uri = "edit/main/docs/"

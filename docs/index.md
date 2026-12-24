@@ -12,10 +12,10 @@ hide:
 
 # Kubernetes chores, <span class="dx-accent">done carefully</span>
 
-dexter is a terminal helper for the changes you still make to live clusters by
-hand, often at 3 AM and under pressure. Pick a chore, such as a ConfigMap key, a
-container's image or a Prometheus scrape job: dexter backs up, checks,
-dry-runs, asks before applying, and keeps a one-step rollback.
+dexter is a terminal app for the changes you still make by hand to a live
+Kubernetes cluster, often at 3 AM and under pressure. Pick what to change, such
+as a ConfigMap key, a container's image or a Prometheus scrape job: dexter backs
+up, checks, dry-runs, asks before applying, and keeps a one-step rollback.
 
 [Get started](get-started.md){ .md-button .md-button--primary }
 [How it works](how-it-works.md){ .md-button }
@@ -24,7 +24,7 @@ dry-runs, asks before applying, and keeps a one-step rollback.
 
 ## Why dexter
 
-**Ideally, every change to a cluster goes through Git**: reviewed, versioned,
+**Ideally, every change to a Kubernetes cluster goes through Git**: reviewed, versioned,
 and applied by Argo CD or Flux. In practice, engineers still change live
 clusters by hand, during an incident at 3 AM or on a cluster that isn't under
 GitOps yet. Those changes are made under the most pressure, often by one tired

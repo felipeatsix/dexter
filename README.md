@@ -7,16 +7,18 @@
   </picture>
 </p>
 
-Interactive terminal helper for careful Kubernetes chores. Run `dexter`, pick a
-feature, answer the prompts.
+dexter is an interactive terminal app for changing resources in a live
+Kubernetes cluster carefully: a ConfigMap key, a container's image, env or
+resources, a Service, an Ingress or an autoscaler, a Prometheus scrape config.
+Run `dexter`, pick a feature, answer the prompts.
 
-Ideally every change to a cluster goes through Git, but engineers still change
-live clusters by hand, often during an incident at 3 AM. `kubectl edit`, k9s and
-similar tools apply as soon as you save, and the careful steps (a backup,
-`kubectl diff`, `--dry-run=server`, a way back) are all manual: nobody runs them
-all under pressure. dexter runs them every time: a backup, checks, a server dry
-run, a `yes` before it applies, a guarded patch, verification and a one-step
-rollback.
+Ideally every change to a Kubernetes cluster goes through Git, but engineers
+still change live clusters by hand, often during an incident at 3 AM. `kubectl
+edit`, k9s and similar tools apply as soon as you save, and the careful steps (a
+backup, `kubectl diff`, `--dry-run=server`, a way back) are all manual: nobody
+runs them all under pressure. dexter runs them every time: a backup, checks, a
+server dry run, a `yes` before it applies, a guarded patch, verification and a
+one-step rollback.
 
 **New to dexter?** The [documentation site](https://felipeatsix.github.io/dexter/)
 shows what it does and how, in a few pages. This README is the full reference.
