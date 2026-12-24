@@ -1,0 +1,82 @@
+# dexter's documentation site, built with Zensical (https://zensical.org) from
+# the Markdown in docs/. Preview it with `make docs`; .github/workflows/docs.yml
+# publishes it to GitHub Pages when docs/ changes on main.
+
+[project]
+site_name = "dexter"
+site_url = "https://felipeatsix.github.io/dexter/"
+site_description = "Kubernetes chores, done carefully: an interactive terminal helper that backs up, checks, dry-runs, confirms, patches, verifies and rolls back every change it makes."
+repo_url = "https://github.com/felipeatsix/dexter"
+repo_name = "felipeatsix/dexter"
+edit_uri = "edit/main/docs/"
+copyright = "dexter is licensed under the Apache License 2.0"
+
+nav = [
+  { "Home" = "index.md" },
+  { "How it works" = "how-it-works.md" },
+  { "Features" = "features.md" },
+  { "Get started" = "get-started.md" },
+  { "Contribute" = "contribute.md" },
+]
+
+extra_css = ["stylesheets/extra.css"]
+
+[project.theme]
+language = "en"
+logo = "assets/logo.svg"
+favicon = "assets/logo.svg"
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "content.tabs.link",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.tabs",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/felipeatsix/dexter"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true

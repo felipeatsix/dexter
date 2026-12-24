@@ -47,8 +47,11 @@ minikube or k3d). Never try an unreleased dexter on a production cluster.
 - **Tests**: add or update tests for what you change. Code that talks to a
   cluster is tested with the fake kubectl in `internal/kube/kubetest`. TUI tests
   reach menu entries with `openFeature`, never by counting key presses.
-- **README**: update it when you change what users see or need: a feature, a
-  flag, the RBAC dexter needs, or the package layout.
+- **README and docs**: update the README when you change what users see or
+  need: a feature, a flag, the RBAC dexter needs, or the package layout. If
+  the change shows on the [documentation site](https://felipeatsix.github.io/dexter/),
+  update its page in `docs/` too; `make docs` previews the site (it needs
+  [uv](https://docs.astral.sh/uv/)).
 - **No real data**: tests, examples, issues and pull requests use placeholders,
   never data from a real environment. Use IP addresses from the documentation
   ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`), `example.com`

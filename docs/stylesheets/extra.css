@@ -1,0 +1,118 @@
+/* dexter's colors, from the logo: cyan, and its dark ink. Light pages use a
+   darker cyan, so links and buttons stay readable on white. */
+[data-md-color-primary="custom"] {
+  --md-primary-fg-color: #0e7490;
+  --md-primary-fg-color--light: #22d3ee;
+  --md-primary-fg-color--dark: #155e75;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: rgba(255, 255, 255, 0.7);
+  --md-typeset-a-color: #0e7490;
+}
+
+[data-md-color-accent="custom"] {
+  --md-accent-fg-color: #0891b2;
+  --md-accent-fg-color--transparent: rgba(8, 145, 178, 0.1);
+  --md-accent-bg-color: #ffffff;
+  --md-accent-bg-color--light: rgba(255, 255, 255, 0.7);
+}
+
+[data-md-color-scheme="slate"][data-md-color-primary="custom"] {
+  --md-primary-fg-color: #22d3ee;
+  --md-primary-fg-color--light: #67e8f9;
+  --md-primary-fg-color--dark: #0891b2;
+  --md-primary-bg-color: #0b1020;
+  --md-primary-bg-color--light: rgba(11, 16, 32, 0.7);
+  --md-typeset-a-color: #22d3ee;
+}
+
+[data-md-color-scheme="slate"][data-md-color-accent="custom"] {
+  --md-accent-fg-color: #67e8f9;
+  --md-accent-fg-color--transparent: rgba(103, 232, 249, 0.1);
+  --md-accent-bg-color: #0b1020;
+}
+
+.dx-accent {
+  color: var(--md-primary-fg-color);
+}
+
+/* Home page hero. */
+.dx-hero {
+  text-align: center;
+  padding: 1.5rem 0 1rem;
+}
+
+.dx-hero h1 {
+  font-size: 2.4rem;
+  font-weight: 700;
+  margin: 1rem 0 0.8rem;
+  color: var(--md-default-fg-color);
+}
+
+.dx-hero p {
+  max-width: 38rem;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 0.95rem;
+}
+
+.dx-hero-logo {
+  width: 220px;
+}
+
+/* Table marks. */
+.dx-yes {
+  color: #1a7f37;
+}
+
+[data-md-color-scheme="slate"] .dx-yes {
+  color: #3fb950;
+}
+
+.dx-no {
+  color: var(--md-default-fg-color--lighter);
+}
+
+/* A terminal window showing dexter's output, colored as dexter colors it. */
+.dx-term {
+  margin: 1.2em 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #0d1117;
+  box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.25);
+}
+
+.dx-term::before {
+  content: "●  ●  ●     " attr(data-title);
+  display: block;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.65rem;
+  color: #6e7681;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+  white-space: pre;
+}
+
+.dx-term pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  font-family: var(--md-code-font-family);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: #c9d1d9;
+  background: transparent;
+}
+
+.dx-term .t { color: #f778ba; font-weight: 700; } /* step titles: magenta */
+.dx-term .i { color: #f778ba; }                    /* informative text */
+.dx-term .d { color: #6e7681; }                    /* data: dim */
+.dx-term .a { color: #3fb950; }                    /* additions and successes */
+.dx-term .r { color: #f85149; }                    /* removals and failures */
+.dx-term .c { color: #e3b341; }                    /* changes and cautions */
+.dx-term .j { color: #39c5cf; }                    /* diff hunk headers */
+.dx-term .b { font-weight: 700; }
+
+/* Card icons in the brand color. */
+.md-typeset .grid.cards .lg {
+  color: var(--md-primary-fg-color);
+}

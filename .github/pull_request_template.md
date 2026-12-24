@@ -17,5 +17,5 @@ it becomes the commit message on main.
 
 - [ ] `make check` passes (gofmt, go vet, go test)
 - [ ] Tests cover the change (with the fake kubectl in `internal/kube/kubetest` for code that talks to a cluster)
-- [ ] The README is updated if a feature, flag, required RBAC or the layout changed
+- [ ] The README, and the page in `docs/` if the site shows it, are updated if a feature, flag, required RBAC or the layout changed
 - [ ] No real context names, hostnames, IP addresses or other private data in the code, tests or this description
