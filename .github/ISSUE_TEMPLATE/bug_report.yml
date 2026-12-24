@@ -1,0 +1,54 @@
+name: Bug report
+description: dexter did something wrong, failed, or said something misleading.
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Before you paste output or run files, redact your
+        context names, hostnames, IP addresses and anything else from your own
+        clusters. For a security problem, don't open an issue: see SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: dexter version
+      description: The output of `dexter version`.
+      placeholder: v0.1.1
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system and architecture, and the output of `kubectl version`.
+      placeholder: macOS arm64; kubectl client and server versions
+    validations:
+      required: true
+  - type: input
+    id: feature
+    attributes:
+      label: Feature
+      description: The home-menu entry you were using, if any.
+      placeholder: Workload · edit a container
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The steps that lead to the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: What dexter did or printed. Paste its output (redacted) here.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
