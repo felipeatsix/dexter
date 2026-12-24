@@ -1,8 +1,9 @@
 name: ci
 
 # Every pull request, and every push to main, runs make check (gofmt, go vet,
-# go test) on Linux and macOS, the systems dexter is released for. The tests
-# use a fake kubectl, so no cluster is needed.
+# go test). The tests use a fake kubectl, so no cluster is needed. They run on
+# Linux only: they are plain Go, and GitHub's macOS runners were often too busy
+# to take the job at all, which blocked pull requests.
 on:
   pull_request:
   push:
@@ -18,13 +19,9 @@ concurrency:
 
 jobs:
   check:
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
-    runs-on: ${{ matrix.os }}
+    # The ruleset on main requires this check by this name.
+    name: check (ubuntu-latest)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7

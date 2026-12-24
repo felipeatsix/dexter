@@ -107,8 +107,8 @@ whatever helps you.
    Open it as a draft if you want early feedback on unfinished work.
 2. Fill in the template: what changes and why, the issue it closes
    (`Closes #123`), and how you tested it.
-3. CI runs `make check` on Linux and macOS. On your first pull request, a
-   maintainer may have to approve the run before it starts.
+3. CI runs `make check`. On your first pull request, a maintainer may have to
+   approve the run before it starts.
 
 ## Review
 
