@@ -31,7 +31,7 @@ changelog:
 homebrew_casks:
   - name: dexter
     binaries: [dexter]
-    homepage: https://github.com/felipeatsix/dexter
+    homepage: https://felipeatsix.github.io/dexter/
     description: Interactive terminal app for careful changes to live Kubernetes clusters
     repository:
       owner: felipeatsix

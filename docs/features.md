@@ -1,8 +1,8 @@
 # Features
 
 Each feature is an entry of dexter's home menu, and each runs the
-[same pipeline](how-it-works.md). Here is what is particular to each one. The
-[README](https://github.com/felipeatsix/dexter#features) has every detail.
+[same pipeline](how-it-works.md). Here is what is particular to each one;
+[Features in detail](reference/features.md) has everything.
 
 ## Object · edit spec { #object-edit-spec }
 
