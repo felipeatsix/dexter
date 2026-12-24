@@ -357,7 +357,15 @@ rolled back too.
 
 ## Build and install
 
-Without Go: download the archive for your system from the
+With Homebrew:
+
+```sh
+brew install --cask felipeatsix/tap/dexter
+```
+
+`brew upgrade` updates it to the latest release.
+
+Or download the archive for your system from the
 [releases](https://github.com/felipeatsix/dexter/releases) (`darwin` for macOS,
 `linux`; `amd64` for Intel, `arm64` for Apple silicon and other ARM), unpack it
 and put `dexter` on your PATH:
@@ -418,7 +426,11 @@ changes); `dev` for a plain `go build` or `go install`.
 To release, push a tag: `git tag -a v0.1.1 -m "dexter v0.1.1" && git push origin v0.1.1`.
 The release workflow (`.github/workflows/release.yml`) runs the tests, then
 GoReleaser (`.goreleaser.yaml`) builds dexter for macOS and Linux and publishes
-the archives and their checksums as a GitHub release.
+the archives and their checksums as a GitHub release, then commits the updated
+cask to [felipeatsix/homebrew-tap](https://github.com/felipeatsix/homebrew-tap).
+That needs the repository secret `HOMEBREW_TAP_GITHUB_TOKEN`: a fine-grained
+token with Contents read and write on homebrew-tap only. When it expires, the
+release is still published but the workflow fails at the Homebrew step.
 
 ## Flags
 

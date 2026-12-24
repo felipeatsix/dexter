@@ -27,3 +27,19 @@ changelog:
     exclude:
       - "^docs:"
       - "^test:"
+
+homebrew_casks:
+  - name: dexter
+    binaries: [dexter]
+    homepage: https://github.com/felipeatsix/dexter
+    description: Interactive terminal helper for careful Kubernetes chores
+    repository:
+      owner: felipeatsix
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/dexter"]
+          end
