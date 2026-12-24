@@ -123,6 +123,94 @@ A run is **pending** while under way or saved to resume, **applied** once its
 patch is live (it can be rolled back), or **aborted** if it stopped before the
 patch (nothing was changed). `dexter clean` deletes the aborted ones.
 
+## Isn't dexter just a kubectl wrapper? { #isnt-dexter-just-a-kubectl-wrapper }
+
+Partly, and on purpose. dexter runs `kubectl` for every call, so your contexts,
+login plugins and permissions work as they always do, and dexter never handles
+your credentials. kubectl is how dexter talks to the cluster. What dexter adds
+is what kubectl doesn't know:
+
+<div class="grid cards" markdown>
+
+-   :lucide-brain:{ .lg .middle } __What your change means__
+
+    ---
+
+    dexter parses a Prometheus config and checks that exactly the jobs you
+    picked are gone. It finds the relabel rules that applied only to the
+    targets you remove. It compares quantities by value (`1000m` is `1`) and
+    warns about `:latest`.
+
+-   :lucide-network:{ .lg .middle } __What depends on it__
+
+    ---
+
+    Every ConfigMap and Secret key your env vars read must exist; dexter reads
+    Secret key names, never values. It finds the pods that use a ConfigMap key
+    and which of them need a restart, and warns when Helm, Argo CD, Flux or an
+    operator would undo the change.
+
+-   :lucide-shield-check:{ .lg .middle } __A guard per field__
+
+    ---
+
+    For workloads and the generic edit, the patch tests each field you changed:
+    if someone changed one since dexter read it, the API server refuses the
+    patch, while a change to another field doesn't block it, and stays.
+    kubectl can send such a patch, but you'd write it by hand.
+
+-   :lucide-scan-eye:{ .lg .middle } __Whether it worked__
+
+    ---
+
+    dexter reads the object back and verifies it, waits for the rollout and
+    says why it failed: an image pull, a crash, pods that don't fit. For
+    Prometheus, it reads the loaded config back from Prometheus itself.
+
+-   :lucide-history:{ .lg .middle } __What happened__
+
+    ---
+
+    Every run has a folder and a status. A resume refuses if the object
+    changed since; a rollback says what changed after your run. kubectl
+    forgets everything when the command ends.
+
+-   :lucide-server:{ .lg .middle } __Which cluster you're on__
+
+    ---
+
+    Every call is pinned to the context dexter shows, not to whatever your
+    kubeconfig says at that moment. A production context asks for `yes`, and
+    resuming or rolling back a run always uses that run's context.
+
+</div>
+
+To see the difference, try one run of "Workload · edit a container" with
+kubectl alone:
+
+1. `kubectl get -o yaml`, to keep a backup.
+2. Copy the container's image and env out of it, and edit them.
+3. `diff` the two.
+4. `kubectl get` each ConfigMap and Secret the env vars read, and check the
+   keys.
+5. Look for Helm, Argo CD and Flux labels, and owner references.
+6. Write a JSON patch, with a `test` for each value you change.
+7. `kubectl patch --dry-run=server`.
+8. `kubectl patch`.
+9. `kubectl get`, to check the result.
+10. `kubectl rollout status`.
+11. Write the reverse patch, and keep it somewhere.
+
+That's eleven steps, including a hand-written JSON patch, at 3 AM. dexter does
+all of them, every time: [the whole run](#a-real-run) is below.
+
+!!! note "Where the critics have a point"
+
+    "Object · edit spec", the generic edit, is the closest dexter comes to a
+    wrapper: it edits six kinds with only generic checks, and leaves the rest
+    to the server's dry run. That's why each kind leaves it once a dedicated
+    feature covers it. [Adding one](contribute.md) is a good way to help.
+
 ## A real run { #a-real-run }
 
 The whole run of "Workload · edit a container" from the home page: a new image
