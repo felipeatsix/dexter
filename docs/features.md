@@ -52,6 +52,11 @@ on it, so nothing is lost.
 
 **For:** removing scrape jobs from a Prometheus config held in a ConfigMap.
 
+<video class="dx-video" autoplay loop muted playsinline controls
+  aria-label="dexter removes two scrape jobs from a Prometheus ConfigMap, checks that nothing else changed, applies, reloads Prometheus and confirms it runs the new config">
+  <source src="assets/demo/remove-jobs.mp4" type="video/mp4">
+</video>
+
 dexter lists only the ConfigMaps with a key that parses as a Prometheus
 config. Pick the jobs to remove: each one turns red and struck through.
 
@@ -77,6 +82,11 @@ with no targets is reported, so you can remove it with "remove scrape jobs".
 
 **For:** the image, env, envFrom or resources of one container of a
 Deployment, StatefulSet or DaemonSet.
+
+<video class="dx-video" autoplay loop muted playsinline controls
+  aria-label="dexter edits a container's image and env in micro, shows the checks, the diff and the dry run, applies after yes, and waits for the rollout">
+  <source src="assets/demo/edit-container.mp4" type="video/mp4">
+</video>
 
 Pick the sections to edit; they open together in your editor and land in one
 patch and one rollout, so a new image that needs a new variable never runs
@@ -133,6 +143,11 @@ it: its backup would be out of date. Start a new run instead.
 ## Rollback a previous run { #rollback-a-previous-run }
 
 **For:** undoing an applied run, from any feature.
+
+<video class="dx-video" autoplay loop muted playsinline controls
+  aria-label="dexter rolls back the container edit: it checks nothing changed since, shows the diff, applies after yes, and waits for the rollout">
+  <source src="assets/demo/rollback.mp4" type="video/mp4">
+</video>
 
 dexter lists the applied runs and puts back what the chosen one replaced, in
 that run's context, through the same checks, dry run and confirmation. It tells
