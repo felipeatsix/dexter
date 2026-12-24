@@ -65,16 +65,16 @@ rollback, not a longer outage.
 
 ## See it run
 
-A real run of "Workload · edit a container" on a demo cluster: a new image and
-a new variable, edited together in micro, checked, dry-run, applied in one patch
-and rolled out.
+A real run of "Prometheus ConfigMap · remove scrape jobs" on a demo cluster:
+two jobs picked, checked (exactly those jobs gone, nothing else changed,
+promtool passes), dry-run and applied, then Prometheus reloaded and read back.
 
 <video class="dx-video" autoplay loop muted playsinline controls
-  aria-label="dexter edits a container's image and env in micro, shows the checks, the diff and the dry run, applies after yes, and waits for the rollout">
-  <source src="assets/demo/edit-container.mp4" type="video/mp4">
+  aria-label="dexter removes two scrape jobs from a Prometheus ConfigMap, checks that nothing else changed, applies after yes, reloads Prometheus and confirms it runs the new config">
+  <source src="assets/demo/remove-jobs.mp4" type="video/mp4">
 </video>
 
-[:lucide-arrow-right: The whole run as text, step by step](how-it-works.md#a-real-run)
+[:lucide-arrow-right: A container edit as text, step by step](how-it-works.md#a-real-run)
 ·
 [:lucide-arrow-right: More demos](features.md)
 
