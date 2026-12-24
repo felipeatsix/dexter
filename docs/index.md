@@ -65,33 +65,18 @@ rollback, not a longer outage.
 
 ## See it run
 
-The end of a real run of "Workload · edit a container": a new image and a new
-variable, applied together, after the checks and the dry run.
+A real run of "Workload · edit a container" on a demo cluster: a new image and
+a new variable, edited together in micro, checked, dry-run, applied in one patch
+and rolled out.
 
-<div class="dx-term" data-title="dexter · dev-cluster">
-<pre>
-<span class="t">━━ [7/9] Apply</span>
-    <span class="d">context:</span> dev-cluster
-    <span class="d">deployment:</span> apps/api (container api)
-    <span class="d">before:</span> image registry.example/shop/api:1.4.1 · env 2 variables
-    <span class="d">after:</span> image registry.example/shop/api:1.5.0 · env 3 variables
-    <span class="c">~ image  registry.example/shop/api:1.4.1 → registry.example/shop/api:1.5.0</span>
-    <span class="a">+ env FEATURE_X  from configmap flags/FEATURE_X</span>
-  <span class="i">• applying replaces the pods of deployment/api with a rolling update (2 pods · RollingUpdate)</span>
+<video class="dx-video" autoplay loop muted playsinline controls
+  aria-label="dexter edits a container's image and env in micro, shows the checks, the diff and the dry run, applies after yes, and waits for the rollout">
+  <source src="assets/demo/edit-container.mp4" type="video/mp4">
+</video>
 
-Apply this patch to apps/deployment/api in context dev-cluster [yes/NO/save]? yes
-  <span class="a">✔</span> deployment patched
-
-<span class="t">━━ [8/9] Verify</span>
-  <span class="a">✔</span> live deployment holds the new content (image registry.example/shop/api:1.5.0 · env 3 variables)
-
-<span class="t">━━ [9/9] Rollout of deployment/api</span>
-  <span class="i">• waiting up to 5m0s for the rollout</span>
-  <span class="a">✔</span> deployment/api rolled out: its pods run with the change
-</pre>
-</div>
-
-[:lucide-arrow-right: The whole run, step by step](how-it-works.md#a-real-run)
+[:lucide-arrow-right: The whole run as text, step by step](how-it-works.md#a-real-run)
+·
+[:lucide-arrow-right: More demos](features.md)
 
 ## What it can do
 

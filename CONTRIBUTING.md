@@ -68,6 +68,7 @@ internal/promcfg        read/edit scrape_configs (yaml.v3) and semantic verifica
 internal/kube           kubectl wrapper; kubetest is a fake kubectl (and Prometheus) for tests
 internal/ui             shared styles and the step printer
 docs                    the documentation site (Zensical, zensical.toml); make docs previews it
+demo                    the demo recordings: VHS tapes, a throwaway cluster; see demo/README.md
 ```
 
 ## Making a change
@@ -84,6 +85,8 @@ docs                    the documentation site (Zensical, zensical.toml); make d
   detail, the other pages a short version. `make docs` previews the site (it
   needs [uv](https://docs.astral.sh/uv/)). A new package goes in
   [Layout](#layout).
+  If a change shows in a demo recording, record it again: see
+  [`demo/README.md`](demo/README.md).
 - **No real data**: tests, examples, issues and pull requests use placeholders,
   never data from a real environment. Use IP addresses from the documentation
   ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`), `example.com`

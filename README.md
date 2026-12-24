@@ -12,6 +12,11 @@ Kubernetes cluster carefully: a ConfigMap key, a container's image, env or
 resources, a Service, an Ingress or an autoscaler, a Prometheus scrape config.
 Run `dexter`, pick a feature, answer the prompts.
 
+<p align="center">
+  <img src="docs/assets/demo/edit-container.gif" width="900"
+    alt="dexter edits a container's image and env in micro, shows the checks, the diff and the dry run, applies after yes, and waits for the rollout">
+</p>
+
 Ideally every change to a Kubernetes cluster goes through Git, but engineers
 still change live clusters by hand, often during an incident at 3 AM. `kubectl
 edit`, k9s and similar tools apply as soon as you save, and the careful steps (a

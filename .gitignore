@@ -3,3 +3,6 @@ dist/
 # the docs site build (zensical build) and its cache
 /site/
 /.cache/
+# the demo cluster's kubeconfig files (demo/setup.sh)
+/demo/.kubeconfig
+/demo/.kubeconfig.internal
