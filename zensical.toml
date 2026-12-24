@@ -16,6 +16,12 @@ nav = [
   { "How it works" = "how-it-works.md" },
   { "Features" = "features.md" },
   { "Get started" = "get-started.md" },
+  { "Reference" = [
+    { "Features in detail" = "reference/features.md" },
+    { "Runs and their files" = "reference/runs.md" },
+    { "Screens, editors and contexts" = "reference/screens.md" },
+    { "Requirements and flags" = "reference/requirements.md" },
+  ] },
   { "Contribute" = "contribute.md" },
 ]
 

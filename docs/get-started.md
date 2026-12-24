@@ -6,7 +6,7 @@
   your contexts and login plugins work as usual.
 - **Permission to list** what you pick from: namespaces, ConfigMaps or
   workloads. Without it, you type the names instead. Each feature's other needs
-  are in the [README](https://github.com/felipeatsix/dexter#requirements).
+  are in [Requirements](reference/requirements.md#requirements).
 - **An editor** for the features that open one: micro, vim, vi or VS Code.
   dexter uses the first of micro, vim and vi that is installed; press ++e++ on
   the home screen to pick another.
@@ -93,7 +93,7 @@ When a run ends, press ++enter++ to go back to the home screen.
 | `--no-restart`            | never restart workloads; print the commands instead                      |
 | `--restart-timeout 5m`    | how long to wait for rollouts                                            |
 
-`dexter --help` lists them all.
+`dexter --help` and [Flags](reference/requirements.md#flags) list them all.
 
 ## Tidy up
 

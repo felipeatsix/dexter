@@ -11,8 +11,8 @@ kind leaves the generic edit.** This skill adds a feature and applies that rule.
 
 ## 1. Understand the request
 
-- Read `README.md` (the pipeline, the features in menu order, "Adding a feature") and the code the feature is
-  closest to. Ask the user only what the code cannot answer: what the feature changes, which kinds, what it checks,
+- Read `docs/reference/features.md` (the pipeline, the features in menu order), "Adding a feature" in
+  `CONTRIBUTING.md`, and the code the feature is closest to. Ask the user only what the code cannot answer: what the feature changes, which kinds, what it checks,
   what step 9 should wait for or show.
 - Say which kinds of `objects.Kinds` (`internal/objects/objects.go`) the feature covers, if any. A feature covers a
   kind when it lets users do on that kind what they would otherwise do with the generic edit, even if only part of
@@ -47,8 +47,9 @@ For each kind the new feature covers:
 - Remove its rows in `objectNotes` and `objectFollowUp` (`internal/pipeline/objects.go`) and any helper only it used.
 - Remove its tests (`internal/objects/*_test.go`, `internal/pipeline/objects_test.go`, `internal/tui/app_test.go`)
   and its entry in the fake's `objectPlurals` (`internal/kube/kubetest/fake.go`) if nothing else uses it.
-- Update the generic edit's menu description in `features` and its README section ("Object · edit spec"), which
-  list the kinds.
+- Update the generic edit's menu description in `features`, its sections ("Object · edit spec") in
+  `docs/reference/features.md` and `docs/features.md`, its card on `docs/index.md` and its row in the README's
+  feature table, which list the kinds.
 - Old runs of the generic edit on that kind keep working: `objects.KindOf` no longer finds the kind, so check that
   rollback says so clearly instead of failing obscurely, or keep a read-only mapping if the user wants such runs
   rolled back.
@@ -73,8 +74,10 @@ If the generic edit is left with no kind, ask the user whether to remove the fea
   applies, the guard refuses a concurrent change to what it edits, a rollback restores it, a resume works and
   refuses a stale run; TUI tests reach menu entries with `openFeature`, never by counting down presses.
 - Run `gofmt -l .`, `go vet ./...` and `go test ./...`.
-- README: a section for the feature in menu order, the RBAC it needs under "Requirements", its package under
-  "Layout", and the generic edit's section updated per step 3.
+- Docs: a section for the feature in menu order in `docs/reference/features.md` and a shorter one in
+  `docs/features.md`, a card on `docs/index.md`, a row in the README's feature table, the RBAC it needs in
+  `docs/reference/requirements.md`, its package under "Layout" in `CONTRIBUTING.md`, and the generic edit's
+  sections updated per step 3. Run `make docs-build`: it fails on a broken link.
 
 ## 6. Report
 

@@ -33,6 +33,7 @@ you need neither a cluster nor `kubectl` to work on dexter.
 
 ```sh
 make build   # builds ./bin/dexter
+make install # puts dexter in $(go env GOPATH)/bin, which should be on PATH
 make check   # gofmt, go vet and go test: what CI runs on your pull request
 make fmt     # formats every Go file, when make check says some are not
 ```
@@ -40,19 +41,49 @@ make fmt     # formats every Go file, when make check says some are not
 To try a change for real, run `./bin/dexter` against a local cluster (kind,
 minikube or k3d). Never try an unreleased dexter on a production cluster.
 
+## Layout
+
+What each package does:
+
+```
+cmd/dexter              entry point
+internal/tui            welcome menu, prompts, pickers, run list (Bubble Tea)
+internal/pipeline       backup → change → checks → dry run → patch → verify → follow-up; run.json;
+                        its targets: a ConfigMap data key, a workload container's sections, or an object's spec
+internal/jobremoval     the "remove scrape jobs" change
+internal/targetremoval  the "remove targets" change
+internal/editkey        the "edit a key", "edit a container" and "edit spec" changes
+internal/editor         the editors files open in (micro, vim, vi, VS Code), their settings, the choice remembered
+internal/workload       a workload container's sections (image, env, envFrom, resources): the text edited, checks, the JSON patch
+internal/objects        the generic edit: its allowlist of kinds, the text edited, the per-path JSON patch
+internal/restore        the "rollback a previous run" change
+internal/resume         "resume a pending run": checks the ConfigMap is unchanged, rebuilds the change
+internal/content        what a key holds: detection, validation, summaries
+internal/consumers      which pods use a key, whether they need a restart, and their workloads
+internal/clean          dexter clean: aborted runs, or everything with --all
+internal/confirm        the [yes/NO], [yes/NO/save] and [YES/no/save] questions
+internal/interrupt      Ctrl+C handling that leaves Ctrl+C to an open editor
+internal/promreload     find Prometheus pods, reload, read back the loaded config
+internal/promcfg        read/edit scrape_configs (yaml.v3) and semantic verification
+internal/kube           kubectl wrapper; kubetest is a fake kubectl (and Prometheus) for tests
+internal/ui             shared styles and the step printer
+docs                    the documentation site (Zensical, zensical.toml); make docs previews it
+```
+
 ## Making a change
 
 - Keep a pull request to one change; unrelated fixes go in their own.
-- Follow the code around you. The README's [Layout](README.md#layout) section
-  says what each package does.
+- Follow the code around you. [Layout](#layout) says what each package does.
 - **Tests**: add or update tests for what you change. Code that talks to a
   cluster is tested with the fake kubectl in `internal/kube/kubetest`. TUI tests
   reach menu entries with `openFeature`, never by counting key presses.
-- **README and docs**: update the README when you change what users see or
-  need: a feature, a flag, the RBAC dexter needs, or the package layout. If
-  the change shows on the [documentation site](https://felipeatsix.github.io/dexter/),
-  update its page in `docs/` too; `make docs` previews the site (it needs
-  [uv](https://docs.astral.sh/uv/)).
+- **Docs**: the [documentation site](https://felipeatsix.github.io/dexter/),
+  built from `docs/`, is the users' reference; the README only introduces
+  dexter. When you change what users see or need (a feature, a flag, the RBAC
+  dexter needs), update the page that says it: `docs/reference/` has every
+  detail, the other pages a short version. `make docs` previews the site (it
+  needs [uv](https://docs.astral.sh/uv/)). A new package goes in
+  [Layout](#layout).
 - **No real data**: tests, examples, issues and pull requests use placeholders,
   never data from a real environment. Use IP addresses from the documentation
   ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`), `example.com`
@@ -64,8 +95,26 @@ minikube or k3d). Never try an unreleased dexter on a production cluster.
 Every feature runs through one shared pipeline, `pipeline.Run`: backup, change,
 checks, server dry run, confirmation, guarded patch, verify, follow-up, and the
 run file that makes rollback and resume possible. A new feature reuses it and
-never builds its own. The README's [Adding a feature](README.md#adding-a-feature)
-section names the pieces.
+never builds its own:
+
+- Pick or add a target (`internal/pipeline/target.go`): a ConfigMap key,
+  sections of a container, an object's spec.
+- Implement `pipeline.Change`: an editor edit reuses `internal/editkey`; a
+  computed change gets its own package (see `jobremoval`).
+- Add an entry to `features` in `internal/tui/app.go`, and wire it in
+  `cmd/dexter/main.go`.
+- If the change needs more than its feature to be redone (like the jobs
+  picked), implement `pipeline.Selector` too, and rebuild it in
+  `internal/resume`.
+
+The generic edit ("Object · edit spec") covers the kinds in `objects.Kinds`
+until a feature of their own does: a feature that covers a kind removes it from
+that list, with its notes, follow-up, tests and docs.
+
+Document the feature on the site: a section in `docs/reference/features.md`, in
+the order of the home menu; a shorter one in `docs/features.md`; a card on the
+home page (`docs/index.md`); the RBAC it needs in
+`docs/reference/requirements.md`; and a row in the README's feature table.
 
 The full checklist is in
 [`.claude/skills/dexter-add-feat/SKILL.md`](.claude/skills/dexter-add-feat/SKILL.md).
@@ -120,6 +169,17 @@ A maintainer reviews every pull request. Answer review comments by pushing more
 commits to the same branch; you don't need to squash or force-push, since the
 merge squashes anyway. Once the pull request is approved and CI passes, the
 maintainer merges it, and it ships in the next release.
+
+## Releasing
+
+For maintainers. To release, push a tag: `git tag -a v0.1.1 -m "dexter v0.1.1" && git push origin v0.1.1`.
+The release workflow (`.github/workflows/release.yml`) runs the tests, then
+GoReleaser (`.goreleaser.yaml`) builds dexter for macOS and Linux and publishes
+the archives and their checksums as a GitHub release, then commits the updated
+cask to [felipeatsix/homebrew-tap](https://github.com/felipeatsix/homebrew-tap).
+That needs the repository secret `HOMEBREW_TAP_GITHUB_TOKEN`: a fine-grained
+token with Contents read and write on homebrew-tap only. When it expires, the
+release is still published but the workflow fails at the Homebrew step.
 
 ## License
 
