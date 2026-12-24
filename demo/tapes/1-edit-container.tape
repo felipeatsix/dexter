@@ -1,7 +1,6 @@
 # Workload · edit a container: a new image and a new variable, edited
 # together in micro, checked, dry-run and applied in one patch and one rollout.
 Source tapes/common/settings.tape
-Output out/edit-container.gif
 Output out/edit-container.mp4
 
 Type "dexter"

@@ -1,6 +1,7 @@
 # Prometheus ConfigMap · remove scrape jobs: two jobs picked and removed,
 # checked, applied, then Prometheus reloaded and read back.
 Source tapes/common/settings.tape
+Output out/remove-jobs.gif
 Output out/remove-jobs.mp4
 
 Type "dexter"

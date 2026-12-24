@@ -13,8 +13,8 @@ resources, a Service, an Ingress or an autoscaler, a Prometheus scrape config.
 Run `dexter`, pick a feature, answer the prompts.
 
 <p align="center">
-  <img src="docs/assets/demo/edit-container.gif" width="900"
-    alt="dexter edits a container's image and env in micro, shows the checks, the diff and the dry run, applies after yes, and waits for the rollout">
+  <img src="docs/assets/demo/remove-jobs.gif" width="900"
+    alt="dexter removes two scrape jobs from a Prometheus ConfigMap, checks that nothing else changed, applies after yes, reloads Prometheus and confirms it runs the new config">
 </p>
 
 Ideally every change to a Kubernetes cluster goes through Git, but engineers

@@ -24,5 +24,5 @@ them together.
 - **Data.** `cluster.yaml` holds what the tapes change: placeholder names and
   documentation IP ranges only. `make demo-cluster` resets the cluster to it
   before each recording.
-- **Output.** An MP4 per tape, for the site, and `edit-container.gif`, for the
+- **Output.** An MP4 per tape, for the site, and `remove-jobs.gif`, for the
   README.
