@@ -1,8 +1,9 @@
 # Contributing to dexter
 
-Thanks for wanting to help. dexter makes Kubernetes chores careful: each change
-is backed up, checked, dry-run on the server, confirmed, applied with a guard,
-verified, and can be rolled back. Contributions that keep it that way are
+Thanks for wanting to help. dexter is an interactive terminal app for changing
+resources in a live Kubernetes cluster carefully: each change is backed up,
+checked, dry-run on the server, confirmed, applied with a guard, verified, and
+can be rolled back. Contributions that keep it that way are
 welcome: bug reports, ideas for chores dexter should handle, fixes, new
 features and clearer docs.
 
@@ -47,8 +48,11 @@ minikube or k3d). Never try an unreleased dexter on a production cluster.
 - **Tests**: add or update tests for what you change. Code that talks to a
   cluster is tested with the fake kubectl in `internal/kube/kubetest`. TUI tests
   reach menu entries with `openFeature`, never by counting key presses.
-- **README**: update it when you change what users see or need: a feature, a
-  flag, the RBAC dexter needs, or the package layout.
+- **README and docs**: update the README when you change what users see or
+  need: a feature, a flag, the RBAC dexter needs, or the package layout. If
+  the change shows on the [documentation site](https://felipeatsix.github.io/dexter/),
+  update its page in `docs/` too; `make docs` previews the site (it needs
+  [uv](https://docs.astral.sh/uv/)).
 - **No real data**: tests, examples, issues and pull requests use placeholders,
   never data from a real environment. Use IP addresses from the documentation
   ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`), `example.com`

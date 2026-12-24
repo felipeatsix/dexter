@@ -2,13 +2,26 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-wide-dark.svg">
-    <img src="assets/logo-wide.svg" alt="dexter logo" width="200">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-wide-dark.svg">
+    <img src="docs/assets/logo-wide.svg" alt="dexter logo" width="200">
   </picture>
 </p>
 
-Interactive terminal helper for careful Kubernetes chores. Run `dexter`, pick a
-feature, answer the prompts.
+dexter is an interactive terminal app for changing resources in a live
+Kubernetes cluster carefully: a ConfigMap key, a container's image, env or
+resources, a Service, an Ingress or an autoscaler, a Prometheus scrape config.
+Run `dexter`, pick a feature, answer the prompts.
+
+Ideally every change to a Kubernetes cluster goes through Git, but engineers
+still change live clusters by hand, often during an incident at 3 AM. `kubectl
+edit`, k9s and similar tools apply as soon as you save, and the careful steps (a
+backup, `kubectl diff`, `--dry-run=server`, a way back) are all manual: nobody
+runs them all under pressure. dexter runs them every time: a backup, checks, a
+server dry run, a `yes` before it applies, a guarded patch, verification and a
+one-step rollback.
+
+**New to dexter?** The [documentation site](https://felipeatsix.github.io/dexter/)
+shows what it does and how, in a few pages. This README is the full reference.
 
 Each run starts on a clean screen. When it ends (applied, saved, aborted or
 failed), press Enter to go back to the home screen and pick the next one. Only
@@ -482,6 +495,7 @@ internal/promreload     find Prometheus pods, reload, read back the loaded confi
 internal/promcfg        read/edit scrape_configs (yaml.v3) and semantic verification
 internal/kube           kubectl wrapper; kubetest is a fake kubectl (and Prometheus) for tests
 internal/ui             shared styles and the step printer
+docs                    the documentation site (Zensical, zensical.toml); make docs previews it
 ```
 
 ## Adding a feature

@@ -1,8 +1,10 @@
 BINARY  := dexter
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS := -s -w -X main.version=$(VERSION)
+# The docs site generator; keep in step with .github/workflows/docs.yml.
+ZENSICAL := zensical@0.1.8
 
-.PHONY: build install test vet fmt check clean
+.PHONY: build install test vet fmt check docs docs-build clean
 
 build: ## Build ./bin/dexter
 	go build -trimpath -ldflags "$(LDFLAGS)" -o bin/$(BINARY) ./cmd/dexter
@@ -25,5 +27,11 @@ check: ## What CI runs on every pull request: gofmt, go vet, go test
 	go vet ./...
 	go test ./...
 
+docs: ## Preview the docs site at http://localhost:8000/dexter/ (needs uv)
+	uvx $(ZENSICAL) serve
+
+docs-build: ## Build the docs site into ./site, as CI does (needs uv)
+	uvx $(ZENSICAL) build --clean --strict
+
 clean:
-	rm -rf bin
+	rm -rf bin site .cache

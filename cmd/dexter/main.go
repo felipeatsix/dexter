@@ -1,4 +1,5 @@
-// Command dexter is an interactive helper for careful Kubernetes chores.
+// Command dexter is an interactive terminal app for changing resources in a
+// live Kubernetes cluster carefully.
 package main
 
 import (
