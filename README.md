@@ -1,5 +1,12 @@
 # dexter
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-wide-dark.svg">
+    <img src="assets/logo-wide.svg" alt="dexter logo" width="200">
+  </picture>
+</p>
+
 Interactive terminal helper for careful Kubernetes chores. Run `dexter`, pick a
 feature, answer the prompts.
 
