@@ -1,0 +1,29 @@
+# Release builds of dexter for macOS and Linux. Pushing a v* tag runs it in
+# .github/workflows/release.yml; try it locally with
+# `goreleaser release --snapshot --clean` (output in dist/).
+version: 2
+
+project_name: dexter
+
+builds:
+  - main: ./cmd/dexter
+    binary: dexter
+    env:
+      - CGO_ENABLED=0
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    # The tag, as `make build` reports it (v0.1.1).
+    ldflags:
+      - -s -w -X main.version=v{{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"

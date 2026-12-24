@@ -357,6 +357,19 @@ rolled back too.
 
 ## Build and install
 
+Without Go: download the archive for your system from the
+[releases](https://github.com/felipeatsix/dexter/releases) (`darwin` for macOS,
+`linux`; `amd64` for Intel, `arm64` for Apple silicon and other ARM), unpack it
+and put `dexter` on your PATH:
+
+```sh
+tar -xzf dexter_*_darwin_arm64.tar.gz dexter
+sudo mv dexter /usr/local/bin/
+```
+
+If macOS refuses to open it because it cannot verify the developer (it was
+downloaded with a browser), run `xattr -d com.apple.quarantine /usr/local/bin/dexter` once.
+
 With Go installed:
 
 ```sh
@@ -397,9 +410,15 @@ clean your home folder or `/`.
 dexter version     # or: dexter --version
 ```
 
-Prints the version: for `make build` or `make install`, the git tag or commit
-dexter was built from (`git describe --tags --always --dirty`, so `-dirty` means
-it had uncommitted changes); `dev` for a plain `go build` or `go install`.
+Prints the version: for a release binary, its tag; for `make build` or
+`make install`, the git tag or commit dexter was built from
+(`git describe --tags --always --dirty`, so `-dirty` means it had uncommitted
+changes); `dev` for a plain `go build` or `go install`.
+
+To release, push a tag: `git tag -a v0.1.1 -m "dexter v0.1.1" && git push origin v0.1.1`.
+The release workflow (`.github/workflows/release.yml`) runs the tests, then
+GoReleaser (`.goreleaser.yaml`) builds dexter for macOS and Linux and publishes
+the archives and their checksums as a GitHub release.
 
 ## Flags
 
