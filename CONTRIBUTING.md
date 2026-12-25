@@ -68,6 +68,7 @@ internal/promcfg        read/edit scrape_configs (yaml.v3) and semantic verifica
 internal/kube           kubectl wrapper; kubetest is a fake kubectl (and Prometheus) for tests
 internal/ui             shared styles and the step printer
 docs                    the documentation site (Zensical, zensical.toml); make docs previews it
+overrides               the site's template override: the social preview tags
 demo                    the demo recordings: VHS tapes, a throwaway cluster; see demo/README.md
 ```
 

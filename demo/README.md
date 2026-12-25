@@ -26,3 +26,12 @@ them together.
   before each recording.
 - **Output.** An MP4 per tape, for the site, and `remove-jobs.gif`, for the
   README.
+
+## Social preview image
+
+`social-preview.html` is the image a link to the site shows on LinkedIn, Slack
+or X. `demo/social-preview.sh` renders it with headless Chrome into
+`docs/assets/social-preview.png` (1200×630), which `overrides/main.html` names
+in every page's Open Graph tags, and `demo/social-preview-github.png`
+(1280×640, not committed) to upload in the repository's **Settings → General
+→ Social preview**.

@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- The social preview image shown when someone shares a link to the docs site
+     or the repository. demo/social-preview.sh renders it with headless Chrome
+     into docs/assets/social-preview.png (1200x630, for the site) and
+     demo/social-preview-github.png (1280x640, to upload in the repository's
+     settings). The terminal lines are shortened from the Prometheus demo
+     recording. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --line: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --cyan: #22d3ee;
+    --magenta: #f778ba;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #e3b341;
+    --dim: #6e7681;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(60vw 60vh at 0% 0%, rgba(34, 211, 238, 0.10), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "SF Pro Display", Inter, "Helvetica Neue", Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 56px;
+    padding: 0 64px;
+  }
+  .left { flex: 1 1 0; display: flex; flex-direction: column; }
+  .logo { width: 190px; margin-bottom: 18px; }
+  h1 { font-size: 92px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+  .tagline { font-size: 40px; font-weight: 700; line-height: 1.15; margin-top: 14px; }
+  .tagline span { color: var(--cyan); }
+  .what { font-size: 23px; line-height: 1.4; color: var(--muted); margin-top: 22px; max-width: 520px; }
+  .url {
+    font-family: "SF Mono", Menlo, "JetBrains Mono", monospace;
+    font-size: 20px; color: var(--muted); margin-top: 34px;
+  }
+  .url b { color: var(--cyan); font-weight: 600; }
+
+  .term {
+    flex: 0 0 500px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+  .bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 16px; border-bottom: 1px solid var(--line);
+    font-family: "SF Mono", Menlo, monospace; font-size: 14px; color: var(--dim);
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+  .bar .title { margin-left: 10px; }
+  pre {
+    padding: 18px 20px 22px;
+    font-family: "SF Mono", Menlo, "JetBrains Mono", monospace;
+    font-size: 16px; line-height: 1.6; color: #c9d1d9; white-space: pre;
+  }
+  .t { color: var(--magenta); font-weight: 700; }
+  .a { color: var(--green); }
+  .r { color: var(--red); text-decoration: line-through; }
+  .c { color: var(--yellow); }
+  .d { color: var(--dim); }
+  .m { color: var(--red); }
+</style>
+</head>
+<body>
+  <div class="left">
+    <img class="logo" src="../docs/assets/logo-wide-dark.svg" alt="">
+    <h1>dexter</h1>
+    <p class="tagline">Kubernetes chores,<br><span>done carefully</span></p>
+    <p class="what">A terminal app for careful changes to live Kubernetes clusters: backup, checks, dry run, your yes, a guarded patch, a one-step rollback.</p>
+    <p class="url"><b>felipeatsix.github.io/dexter</b> · open source</p>
+  </div>
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">dexter · monitoring/prometheus</span></div>
+<pre><span class="t">━━ [5/9] Checks</span>
+  <span class="a">✔</span> exactly the selected jobs are gone
+  <span class="a">✔</span> all other jobs are unchanged
+  <span class="a">✔</span> promtool check config passed
+<span class="t">━━ [7/9] Apply</span>
+    <span class="m">−</span> <span class="r">legacy-billing</span>
+    <span class="m">−</span> <span class="r">old-batch</span>
+  Apply this patch? <span class="c">yes</span>
+  <span class="a">✔</span> configmap patched
+<span class="t">━━ [9/9] Reload Prometheus</span>
+  <span class="a">✔</span> runs the new config
+<span class="a">✔ done</span></pre>
+  </div>
+</body>
+</html>

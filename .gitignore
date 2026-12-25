@@ -6,3 +6,5 @@ dist/
 # the demo cluster's kubeconfig files (demo/setup.sh)
 /demo/.kubeconfig
 /demo/.kubeconfig.internal
+# the social preview to upload in GitHub's settings (demo/social-preview.sh)
+/demo/social-preview-github.png

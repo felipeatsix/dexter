@@ -28,6 +28,8 @@ nav = [
 extra_css = ["stylesheets/extra.css"]
 
 [project.theme]
+# overrides/main.html adds the social preview tags.
+custom_dir = "overrides"
 language = "en"
 logo = "assets/logo.svg"
 favicon = "assets/logo.svg"

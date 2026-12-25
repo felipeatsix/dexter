@@ -1,6 +1,6 @@
 name: docs
 
-# Builds the documentation site (zensical.toml, docs/) with Zensical in strict
+# Builds the documentation site (zensical.toml, docs/, overrides/) with Zensical in strict
 # mode, so a broken link or anchor fails the build. On main it then publishes
 # the site to GitHub Pages; on a pull request it only builds it.
 # Repository settings: Pages must publish from GitHub Actions.
@@ -11,11 +11,13 @@ on:
     paths:
       - docs/**
       - zensical.toml
+      - overrides/**
       - .github/workflows/docs.yml
   pull_request:
     paths:
       - docs/**
       - zensical.toml
+      - overrides/**
       - .github/workflows/docs.yml
   workflow_dispatch:
 
