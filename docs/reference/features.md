@@ -83,9 +83,12 @@ The pipeline is the same, with these differences:
     for a CronJob that the schedule and time zone parse. The server dry run checks
     the rest: the schema, fields that cannot change, admission webhooks.
 - **Patch**: a JSON patch of the paths you changed only, each tested for the
-    value dexter read: a change to a path you edit makes the patch fail, a change
-    elsewhere (a label someone else added) does not, and stays. A list is tested
-    and replaced whole, as an index does not name an item.
+    value dexter read, or for still being absent if you add it: a change to a
+    path you edit makes the patch fail, a change elsewhere (a label someone else
+    added) does not, and stays. If the object had no labels at all, you add the
+    whole map, so a label someone else added meanwhile makes the patch fail too;
+    annotations work the same way. A list is tested and replaced whole, as an
+    index does not name an item.
 - **Defaults**: the API server fills in defaults (a port's `protocol: TCP`) and
     normalizes values, so the dry run shows what it will store, and step 8
     verifies that (also saved as `applied.<kind>-<name>.yaml`).
@@ -205,13 +208,14 @@ The pipeline is the same, with these differences:
 
 - **Patch**: a JSON patch of the container's sections you changed, and nothing
     else. It tests the container's name at its place in the pod template, and
-    the stored value of each section it changes: if anyone changed one of them
-    since dexter read it, the API server rejects the patch, while a change to
-    another section (a CI deploy changing the image during a resources edit)
-    does not block it, and stays. The `resourceVersion` is not used, as a
-    workload's status changes it all the time. The API server fills in defaults
-    (an env `fieldRef`'s `apiVersion`): the dry run shows them, and step 8
-    verifies the result with them.
+    the stored value of each section it changes (or that the container still has
+    none, for one you add): if anyone changed one of them since dexter read it,
+    the API server rejects the patch, while a change to another section (a CI
+    deploy changing the image during a resources edit) does not block it, and
+    stays. The `resourceVersion` is not used, as a workload's status changes it
+    all the time. The API server fills in defaults (an env `fieldRef`'s
+    `apiVersion`): the dry run shows them, and step 8 verifies the result with
+    them.
 - **Apply** says what applying does to the pods: a rolling update (pods
     replaced a few at a time), `Recreate` (every pod stops before new ones
     start: a warning), or `OnDelete` (pods keep running unchanged until you
