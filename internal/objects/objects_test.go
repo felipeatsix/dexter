@@ -114,10 +114,10 @@ func TestDiff(t *testing.T) {
 	if !strings.HasPrefix(got, "test /spec/ports [") || !strings.Contains(got, "\nreplace /spec/ports [") {
 		t.Fatalf("list:\n%s", got)
 	}
-	// Keys with a slash are escaped; a new key is added, a deleted one tested and removed.
+	// Keys with a slash are escaped; a new key is tested for being absent and added, a deleted one tested and removed.
 	after = strings.Replace(before, "    team: core\n", "    app.kubernetes.io/part-of: shop\n", 1)
 	got = ops(t, before, after, true)
-	want := "add /metadata/annotations/app.kubernetes.io~1part-of \"shop\"\ntest /metadata/annotations/team \"core\"\nremove /metadata/annotations/team null"
+	want := "test /metadata/annotations/app.kubernetes.io~1part-of null\nadd /metadata/annotations/app.kubernetes.io~1part-of \"shop\"\ntest /metadata/annotations/team \"core\"\nremove /metadata/annotations/team null"
 	if got != want {
 		t.Fatalf("annotations:\n%s\nwant:\n%s", got, want)
 	}
@@ -128,8 +128,17 @@ func TestDiff(t *testing.T) {
 	}
 	// No metadata in the text: adding labels descends into metadata, never replaces it.
 	bare := "spec:\n  type: ClusterIP\n"
-	if got := ops(t, bare, "metadata:\n  labels:\n    a: b\n"+bare, true); got != `add /metadata/labels {"a":"b"}` {
+	if got := ops(t, bare, "metadata:\n  labels:\n    a: b\n"+bare, true); got != "test /metadata/labels null\nadd /metadata/labels {\"a\":\"b\"}" {
 		t.Fatalf("labels added:\n%s", got)
+	}
+	// The null of an absent path is written out: a test needs a value.
+	b, _ := Patch(bare, "metadata:\n  labels:\n    a: b\n"+bare, true)
+	if !strings.Contains(string(b), `"value": null`) {
+		t.Fatalf("no null in the test of an absent path:\n%s", b)
+	}
+	// Unguarded (a rollback patch): no tests.
+	if got := ops(t, bare, "metadata:\n  labels:\n    a: b\n"+bare, false); got != `add /metadata/labels {"a":"b"}` {
+		t.Fatalf("labels added, unguarded:\n%s", got)
 	}
 	if got := ops(t, before, before, true); got != "" {
 		t.Fatalf("no change:\n%s", got)

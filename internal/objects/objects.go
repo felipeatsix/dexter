@@ -335,10 +335,16 @@ type Op struct {
 	Value any    `json:"value,omitempty"`
 }
 
+// absent is the value a test operation gives a path that must not exist: the
+// API server takes a missing path as null. It is written out, as omitempty
+// would drop a nil.
+var absent = json.RawMessage("null")
+
 // Diff returns the JSON patch that turns before into after, path by path.
 // With guarded, each changed or removed path is first tested for its value in
-// before. Removing labels: or annotations: removes the keys shown, never the
-// hidden annotations.
+// before, and each added path for being absent: add alone would replace what
+// someone else added there meanwhile. Removing labels: or annotations:
+// removes the keys shown, never the hidden annotations.
 func Diff(before, after string, guarded bool) ([]Op, error) {
 	b, err := tree(before)
 	if err != nil {
@@ -393,6 +399,9 @@ func diff(path string, b, a any, guarded bool, ops *[]Op) {
 				}
 				*ops = append(*ops, Op{Op: "remove", Path: p})
 			case !had && has:
+				if guarded {
+					*ops = append(*ops, Op{Op: "test", Path: p, Value: absent})
+				}
 				*ops = append(*ops, Op{Op: "add", Path: p, Value: av})
 			default:
 				diff(p, bv, av, guarded, ops)
