@@ -217,10 +217,8 @@ func (t *workloadTarget) patch(text string, guarded bool) ([]byte, error) {
 }
 
 func (t *workloadTarget) conflict(err error) bool {
-	// A failed test operation of the JSON patch: the container moved, or its
-	// resources changed.
-	msg := strings.ToLower(err.Error())
-	return strings.Contains(msg, "test") && strings.Contains(msg, "fail")
+	// The container moved, or a section the patch changes did.
+	return patchTestFailed(err)
 }
 
 // ---- the spec, labels and annotations of an object (the generic edit) ----
@@ -300,9 +298,16 @@ func (t *objectTarget) rollbackPatch(orig, updated string) ([]byte, error) {
 
 func (t *objectTarget) changes(before, after string) []string { return objects.Changes(before, after) }
 
-func (t *objectTarget) conflict(err error) bool {
+func (t *objectTarget) conflict(err error) bool { return patchTestFailed(err) }
+
+// patchTestFailed reports whether a JSON patch was refused because the object
+// is not as dexter read it. The API server does not say which operation
+// failed: it answers with a generic message, which a value it rejects (named
+// in its message) does not get. kubectl patch --local names the test.
+func patchTestFailed(err error) bool {
 	msg := strings.ToLower(err.Error())
-	return strings.Contains(msg, "test") && strings.Contains(msg, "fail")
+	return strings.Contains(msg, "the server rejected our request due to an error in our request") ||
+		strings.Contains(msg, "testing value")
 }
 
 // resourceVersionOf reads an object's resourceVersion.
