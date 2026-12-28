@@ -167,6 +167,42 @@ func TestEditObjectGuardIsPerPath(t *testing.T) {
 	f.mustSay(t, f.out.String(), "only labels and annotations change")
 }
 
+func TestEditObjectRefusesAFieldAddedMeanwhile(t *testing.T) {
+	// Both you and a teammate add the same annotation: refused, theirs stays.
+	f := setupObject(t, "yes\n", [2]string{"team: core\n", "team: core\n    owner: me\n"})
+	obj := f.svc(t)
+	obj["metadata"].(map[string]any)["annotations"].(map[string]any)["owner"] = "payments"
+	kubetest.SeedObject(t, f.state, "apps", obj)
+	err := pipeline.Run(context.Background(), f.opts)
+	if got := f.svc(t)["metadata"].(map[string]any)["annotations"].(map[string]any)["owner"]; got != "payments" {
+		t.Errorf("overwrote the teammate's annotation: owner = %v", got)
+	}
+	if err == nil || errors.Is(err, pipeline.ErrAborted) {
+		t.Errorf("same annotation: got %v, want a refused patch", err)
+	}
+
+	// The object has no annotations and you add one, while a teammate adds
+	// another: theirs must not go with the map.
+	f = setupObject(t, "yes\n", [2]string{"spec:\n", "  annotations:\n    owner: me\nspec:\n"})
+	obj = f.svc(t)
+	md := obj["metadata"].(map[string]any)
+	delete(md, "annotations")
+	kubetest.SeedObject(t, f.state, "apps", obj)
+	if f.opts.RawYAML, err = f.opts.Kube.GetYAML(context.Background(), "apps", "service/api"); err != nil {
+		t.Fatal(err)
+	}
+	md["annotations"] = map[string]any{"team": "payments"}
+	kubetest.SeedObject(t, f.state, "apps", obj)
+	err = pipeline.Run(context.Background(), f.opts)
+	if got := f.svc(t)["metadata"].(map[string]any)["annotations"].(map[string]any); got["team"] != "payments" {
+		t.Errorf("removed the teammate's annotation: annotations = %v", got)
+	}
+	if err == nil || errors.Is(err, pipeline.ErrAborted) {
+		t.Errorf("first annotation: got %v, want a refused patch", err)
+	}
+	f.mustSay(t, f.out.String(), "testing value /metadata/annotations failed", "the service changed after it was read")
+}
+
 func TestEditObjectWaitsForALoadBalancer(t *testing.T) {
 	f := setupObject(t, "yes\n", [2]string{"type: ClusterIP", "type: LoadBalancer"})
 	if err := pipeline.Run(context.Background(), f.opts); err != nil {

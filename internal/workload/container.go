@@ -563,9 +563,10 @@ func envFromChanges(before, after any, present bool) []string {
 // Patch returns the JSON patch that sets the sections text holds, as read in
 // c. It tests the container's name at its index, so it never lands on
 // another container; with guarded it also tests the stored value of each
-// section it changes, so a change to that section since dexter read it makes
-// the patch fail, while a change to another section does not. A section the
-// text does not hold is never touched.
+// section it changes (null for a section the container does not have), so a
+// change to that section since dexter read it makes the patch fail, while a
+// change to another section does not. A section the text does not hold is
+// never touched.
 func Patch(c Container, text string, guarded bool) ([]byte, error) {
 	e, problems := ParseText(text)
 	if len(problems) > 0 {
@@ -577,18 +578,15 @@ func Patch(c Container, text string, guarded bool) ([]byte, error) {
 		if !e.HasSection(text, s) {
 			continue
 		}
-		old, had := c.Raw[s]
-		if had && empty(old) {
-			had = false
-		}
+		old, present := c.Raw[s]
 		newV := e.Values[s]
 		if sameSection(s, old, newV) {
 			continue
 		}
-		if guarded && had {
+		if guarded {
+			// As stored: an empty section, like resources: {}, is not null.
 			ops = append(ops, map[string]any{"op": "test", "path": base + "/" + s, "value": old})
 		}
-		_, present := c.Raw[s]
 		switch {
 		case newV == nil && present:
 			ops = append(ops, map[string]any{"op": "remove", "path": base + "/" + s})

@@ -2,6 +2,7 @@ package workload
 
 import (
 	"encoding/json"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -156,6 +157,25 @@ func TestContainerPatch(t *testing.T) {
 	b, _ = Patch(c, after, true)
 	if got := strings.Join(opsOf(t, b), ","); got != "test "+p+"/name,test "+p+"/env,remove "+p+"/env" {
 		t.Fatalf("ops %s", got)
+	}
+	// A section the container lacks is tested for being absent, an empty one
+	// for the empty value stored.
+	bare := Container{Name: "api", Raw: map[string]any{"name": "api", "resources": map[string]any{}}}
+	b, err = Patch(bare, "env:\n  - name: A\n    value: b\nresources:\n  limits:\n    cpu: 1\n", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var added []map[string]any
+	_ = json.Unmarshal(b, &added)
+	tested := map[any]any{}
+	for _, op := range added {
+		if op["op"] == "test" {
+			tested[op["path"]] = op["value"]
+		}
+	}
+	want := map[any]any{p + "/name": "api", p + "/env": nil, p + "/resources": map[string]any{}}
+	if !reflect.DeepEqual(tested, want) {
+		t.Fatalf("tested %v, want %v", tested, want)
 	}
 	// The rollback puts back only what changed, without tests.
 	b, _ = RollbackPatch(c, before, after)

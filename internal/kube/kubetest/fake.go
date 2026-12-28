@@ -672,8 +672,8 @@ func fakeWorkloadPatch(dir, ns, ref, patchFile string, dryRun bool) int {
 		}
 		switch op.Op {
 		case "test":
-			cur, ok := parent[last]
-			if !ok || !reflect.DeepEqual(cur, op.Value) {
+			// As the API server does, a missing path is null.
+			if !reflect.DeepEqual(parent[last], op.Value) {
 				fmt.Fprintf(os.Stderr, "The request is invalid: testing value %s failed: test failed\n", op.Path)
 				return 1
 			}
@@ -900,8 +900,8 @@ func fakeObjectPatch(dir, ns, ref, patchFile string, dryRun bool) int {
 		}
 		switch op.Op {
 		case "test":
-			cur, ok := parent[last]
-			if !ok || !reflect.DeepEqual(cur, op.Value) {
+			// As the API server does, a missing path is null.
+			if !reflect.DeepEqual(parent[last], op.Value) {
 				fmt.Fprintf(os.Stderr, "The request is invalid: testing value %s failed: test failed\n", op.Path)
 				return 1
 			}

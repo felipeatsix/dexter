@@ -151,6 +151,48 @@ func TestEditContainerGuardIsPerSection(t *testing.T) {
 	}
 }
 
+func TestEditContainerRefusesASectionSetMeanwhile(t *testing.T) {
+	// The container has no resources and no env when dexter reads it.
+	bare := func(f *wlFixture) kubetest.FakeWorkload {
+		w := kubetest.ReadWorkload(t, f.state, "apps", "deployment/api")
+		w.Containers[0].Resources, w.Containers[0].Env = nil, nil
+		kubetest.SeedWorkload(t, f.state, "apps", w)
+		raw, err := f.opts.Kube.GetYAML(context.Background(), "apps", "deployment/api")
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.opts.RawYAML = raw
+		return w
+	}
+
+	// Someone else sets a memory limit before you apply yours.
+	f := setupContainer(t, []string{"resources"}, "yes\n", [2]string{"limits: {}", "limits:\n    memory: 256Mi"})
+	w := bare(f)
+	theirs := map[string]any{"limits": map[string]any{"memory": "1Gi"}}
+	w.Containers[0].Resources = theirs
+	kubetest.SeedWorkload(t, f.state, "apps", w)
+	err := pipeline.Run(context.Background(), f.opts)
+	if got := f.container(t).Resources; !reflect.DeepEqual(got, theirs) {
+		t.Errorf("overwrote their resources: %v", got)
+	}
+	if err == nil || errors.Is(err, pipeline.ErrAborted) {
+		t.Errorf("resources: got %v, want a refused patch", err)
+	}
+
+	// Someone else sets a variable before you apply yours.
+	f = setupContainer(t, []string{"env"}, "yes\n", [2]string{"env: []", "env:\n  - name: MINE\n    value: \"1\""})
+	w = bare(f)
+	w.Containers[0].Env = []any{map[string]any{"name": "THEIRS", "value": "1"}}
+	kubetest.SeedWorkload(t, f.state, "apps", w)
+	err = pipeline.Run(context.Background(), f.opts)
+	if got := f.container(t).Env; !reflect.DeepEqual(got, w.Containers[0].Env) {
+		t.Errorf("overwrote their env: %v", got)
+	}
+	if err == nil || errors.Is(err, pipeline.ErrAborted) {
+		t.Errorf("env: got %v, want a refused patch", err)
+	}
+}
+
 func TestEditContainerRefusals(t *testing.T) {
 	// Deleting env: is refused (env: [] removes every variable).
 	f := setupContainer(t, []string{"image", "env"}, "no\n", [2]string{"env:", "nope:"})
