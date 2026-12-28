@@ -34,6 +34,8 @@ func seedServicePods(t *testing.T, state string) {
 	t.Helper()
 	done := svcPod("api-job", false, map[string]any{"app": "api", "track": "done"})
 	done["status"].(map[string]any)["phase"] = "Succeeded"
+	evicted := svcPod("api-evicted", false, map[string]any{"app": "api", "track": "evicted"})
+	evicted["status"].(map[string]any)["phase"] = "Failed"
 	leaving := svcPod("api-old", true, map[string]any{"app": "api", "track": "old"})
 	leaving["metadata"].(map[string]any)["deletionTimestamp"] = "2026-12-28T10:00:00Z"
 	kubetest.SeedPods(t, state,
@@ -41,7 +43,7 @@ func seedServicePods(t *testing.T, state string) {
 		svcPod("api-2", true, map[string]any{"app": "api", "track": "stable"}),
 		svcPod("api-canary", false, map[string]any{"app": "api", "track": "canary"}),
 		svcPod("web-1", true, map[string]any{"app": "web"}),
-		done, leaving)
+		done, evicted, leaving)
 }
 
 func TestServiceSelectorPods(t *testing.T) {
@@ -64,6 +66,8 @@ func TestServiceSelectorPods(t *testing.T) {
 			"✔ the new selector matches 1 pod, 0 ready " + before},
 		{"finished pods do not count", [][2]string{{old, old + "    track: done\n"}},
 			"⚠ no pod matches the new selector app=api,track=done"},
+		{"failed pods do not count", [][2]string{{old, old + "    track: evicted\n"}},
+			"⚠ no pod matches the new selector app=api,track=evicted: the Service will have no endpoints " + before},
 		{"pods being deleted do not count", [][2]string{{old, old + "    track: old\n"}},
 			"⚠ no pod matches the new selector app=api,track=old"},
 		{"selector unchanged", [][2]string{{"team: core", "team: sre"}}, ""},
@@ -84,7 +88,8 @@ func TestServiceSelectorPods(t *testing.T) {
 				}
 				return
 			}
-			f.mustSay(t, out, tc.want)
+			// Step 7 still warns that the change applies at once.
+			f.mustSay(t, out, tc.want, "⚠ the selector changes which pods get the traffic, at once")
 			if strings.Index(out, tc.want) > strings.Index(out, "Server-side dry run") {
 				t.Fatalf("said after the checks:\n%s", out)
 			}
