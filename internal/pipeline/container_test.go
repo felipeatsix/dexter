@@ -145,7 +145,7 @@ func TestEditContainerGuardIsPerSection(t *testing.T) {
 	if err := pipeline.Run(context.Background(), f.opts); err == nil {
 		t.Fatal("patched over a newer image")
 	}
-	f.mustSay(t, f.out.String(), "testing value /spec/template/spec/containers/0/image failed")
+	f.mustSay(t, f.out.String(), "the deployment changed after it was read")
 	if c := f.container(t); c.Image != "registry.example/shop/api:1.4.9" {
 		t.Fatalf("image = %s", c.Image)
 	}

@@ -667,15 +667,13 @@ func fakeWorkloadPatch(dir, ns, ref, patchFile string, dryRun bool) int {
 		parts := strings.Split(strings.TrimPrefix(op.Path, "/"), "/")
 		parent, last, err := pointer(obj, parts)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "The request is invalid: %v\n", err)
-			return 1
+			return refusePatch()
 		}
 		switch op.Op {
 		case "test":
 			// As the API server does, a missing path is null.
 			if !reflect.DeepEqual(parent[last], op.Value) {
-				fmt.Fprintf(os.Stderr, "The request is invalid: testing value %s failed: test failed\n", op.Path)
-				return 1
+				return refusePatch()
 			}
 		case "add", "replace":
 			parent[last] = op.Value
@@ -703,6 +701,13 @@ func fakeWorkloadPatch(dir, ns, ref, patchFile string, dryRun bool) int {
 		writeWorkloads(dir, all)
 	}
 	return printObject(workloadObject(ns, w), "yaml")
+}
+
+// refusePatch answers as the API server does when a JSON patch does not apply,
+// say because a test operation failed: it does not name the operation.
+func refusePatch() int {
+	fmt.Fprintln(os.Stderr, "The request is invalid: the server rejected our request due to an error in our request")
+	return 1
 }
 
 // pointer follows a JSON pointer to the map holding its last part.
@@ -895,22 +900,19 @@ func fakeObjectPatch(dir, ns, ref, patchFile string, dryRun bool) int {
 		}
 		parent, last, err := pointer(obj, parts)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "The request is invalid: %v\n", err)
-			return 1
+			return refusePatch()
 		}
 		switch op.Op {
 		case "test":
 			// As the API server does, a missing path is null.
 			if !reflect.DeepEqual(parent[last], op.Value) {
-				fmt.Fprintf(os.Stderr, "The request is invalid: testing value %s failed: test failed\n", op.Path)
-				return 1
+				return refusePatch()
 			}
 		case "add":
 			parent[last] = op.Value
 		case "replace", "remove":
 			if _, ok := parent[last]; !ok {
-				fmt.Fprintf(os.Stderr, "The request is invalid: %s: missing path %s\n", op.Op, op.Path)
-				return 1
+				return refusePatch()
 			}
 			if op.Op == "remove" {
 				delete(parent, last)
