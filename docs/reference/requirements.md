@@ -14,7 +14,9 @@
     `deployments`, `statefulsets` or `daemonsets` to restart.
 - For "edit a container": `get` and `patch` on the workload, and to check
     references, `get` on the ConfigMaps and Secrets its env reads.
-- For "Object · edit spec": `list`, `get` and `patch` on the kind you edit.
+- For "Object · edit spec": `list`, `get` and `patch` on the kind you edit, and
+    to check a Service's new selector, `list` on `pods`; without it dexter says so
+    and goes on.
 - Optional: `promtool` (`brew install prometheus`) for the syntax check.
 
 ## Flags { #flags }

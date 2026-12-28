@@ -80,8 +80,14 @@ The pipeline is the same, with these differences:
 
 - **Checks**: dexter checks that the YAML holds only `metadata` (labels and
     annotations, with string values: `on: true` must be quoted) and `spec`, and
-    for a CronJob that the schedule and time zone parse. The server dry run checks
-    the rest: the schema, fields that cannot change, admission webhooks.
+    for a CronJob that the schedule and time zone parse. When a Service's
+    selector changes, dexter counts the pods that the old and the new one match,
+    and how many are ready, without those that finished or are being deleted. It
+    warns if no pod matches the new selector, or none is ready (unless
+    `publishNotReadyAddresses` is set), but never blocks: you may change a Service
+    before its pods exist. An `ExternalName` Service and a removed selector are
+    not checked. The server dry run checks the rest: the schema, fields that
+    cannot change, admission webhooks.
 - **Patch**: a JSON patch of the paths you changed only, each tested for the
     value dexter read, or for still being absent if you add it: a change to a
     path you edit makes the patch fail, a change elsewhere (a label someone else
