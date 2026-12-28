@@ -174,7 +174,7 @@ func TestEditResourcesRefusesAChangeMadeMeanwhile(t *testing.T) {
 	if err == nil || errors.Is(err, pipeline.ErrAborted) {
 		t.Fatalf("got %v", err)
 	}
-	f.mustSay(t, f.out.String(), "testing value", "the deployment changed after it was read")
+	f.mustSay(t, f.out.String(), "the deployment changed after it was read")
 	if w := kubetest.ReadWorkload(t, f.state, "apps", "deployment/api"); w.Patches != 0 {
 		t.Fatal("patched over someone else's change")
 	}

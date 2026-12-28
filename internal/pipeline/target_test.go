@@ -7,9 +7,9 @@ import (
 
 func TestJSONPatchConflict(t *testing.T) {
 	for msg, want := range map[string]bool{
-		// What a real API server (1.38) answers when a test operation fails.
+		// What the API server answers when a test operation fails.
 		"kubectl: The request is invalid: the server rejected our request due to an error in our request": true,
-		// What the fake kubectl says.
+		// What kubectl patch --local says.
 		"kubectl: The request is invalid: testing value /spec/type failed: test failed": true,
 		// A value the API server rejects: running dexter again would not help.
 		`kubectl: The Service "api" is invalid: spec.ports[0].port: Invalid value: 0: must be between 1 and 65535, inclusive`: false,

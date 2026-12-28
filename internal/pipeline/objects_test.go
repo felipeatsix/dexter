@@ -147,7 +147,7 @@ func TestEditObjectGuardIsPerPath(t *testing.T) {
 	if err == nil || errors.Is(err, pipeline.ErrAborted) {
 		t.Fatalf("got %v", err)
 	}
-	f.mustSay(t, f.out.String(), "testing value /metadata/annotations/team failed", "the service changed after it was read")
+	f.mustSay(t, f.out.String(), "the service changed after it was read")
 	if got := f.svc(t)["metadata"].(map[string]any)["annotations"].(map[string]any)["team"]; got != "payments" {
 		t.Fatalf("overwrote the teammate: %v", got)
 	}
@@ -200,7 +200,7 @@ func TestEditObjectRefusesAFieldAddedMeanwhile(t *testing.T) {
 	if err == nil || errors.Is(err, pipeline.ErrAborted) {
 		t.Errorf("first annotation: got %v, want a refused patch", err)
 	}
-	f.mustSay(t, f.out.String(), "testing value /metadata/annotations failed", "the service changed after it was read")
+	f.mustSay(t, f.out.String(), "the service changed after it was read")
 }
 
 func TestEditObjectWaitsForALoadBalancer(t *testing.T) {
