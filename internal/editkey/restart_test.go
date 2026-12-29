@@ -179,3 +179,53 @@ func TestRecreateStrategyIsWarned(t *testing.T) {
 		"deployment/api uses the Recreate strategy: all its pods stop before new ones start",
 		"Restart deployment/api now (1 pod · Recreate)")
 }
+
+// asInit moves a pod's container to its init containers.
+func asInit(pod map[string]any) map[string]any {
+	spec := pod["spec"].(map[string]any)
+	spec["initContainers"] = spec["containers"]
+	spec["containers"] = []any{map[string]any{"name": "main"}}
+	return pod
+}
+
+func TestInitContainersNeedARestart(t *testing.T) {
+	// An init container ran before the change: even a mounted file, which the
+	// kubelet updates, is only read again when the pod is replaced.
+	f := setup(t, "app.yaml", "port: 8080\n", "yes\nyes\nyes\n", "port: 9090\n")
+	kubetest.SeedPods(t, f.state,
+		asInit(deploymentPod("api-7d9f8-abcde", "api-7d9f8", "7d9f8", map[string]any{
+			"name": "render", "volumeMounts": []any{map[string]any{"name": "cfg", "mountPath": "/etc/app"}},
+		})),
+		asInit(statefulSetPod("worker-0", "worker", map[string]any{
+			"name": "migrate", "envFrom": []any{map[string]any{"configMapRef": map[string]any{"name": cmn}}},
+		})))
+	api, worker := rolling(3), rolling(2)
+	api.Ref, worker.Ref = "deployment/api", "statefulset/worker"
+	kubetest.SeedWorkload(t, f.state, ns, api)
+	kubetest.SeedWorkload(t, f.state, ns, worker)
+	if err := pipeline.Run(context.Background(), f.opts); err != nil {
+		t.Fatalf("Run: %v\n%s", err, f.out)
+	}
+	f.mustContain(t, f.out.String(),
+		"api-7d9f8-abcde/render: init container, mounted at /etc/app · sees the change after a restart",
+		"worker-0/migrate: init container, envFrom (all keys as env vars) · sees the change after a restart")
+	if f.restarted(t, "deployment/api") != 1 || f.restarted(t, "statefulset/worker") != 1 {
+		t.Fatalf("both workloads should have been restarted once:\n%s", f.out)
+	}
+}
+
+func TestSidecarInitContainerFollowsAMountedFile(t *testing.T) {
+	// An init container with restartPolicy Always keeps running next to the
+	// others: a mounted file reaches it without a restart.
+	f := setup(t, "app.yaml", "port: 8080\n", "yes\n", "port: 9090\n")
+	kubetest.SeedPods(t, f.state, asInit(deploymentPod("api-7d9f8-abcde", "api-7d9f8", "7d9f8", map[string]any{
+		"name": "proxy", "restartPolicy": "Always",
+		"volumeMounts": []any{map[string]any{"name": "cfg", "mountPath": "/etc/app"}},
+	})))
+	if err := pipeline.Run(context.Background(), f.opts); err != nil {
+		t.Fatalf("Run: %v\n%s", err, f.out)
+	}
+	f.mustContain(t, f.out.String(),
+		"api-7d9f8-abcde/proxy: mounted at /etc/app · file updated by the kubelet",
+		"no restart needed for the file to change")
+}

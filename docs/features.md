@@ -45,8 +45,9 @@ If your edit doesn't validate, dexter says why and offers to reopen the editor
 on it, so nothing is lost.
 
 - **Follow-up:** dexter lists the pods that use the key. A mounted file
-  follows by itself within a minute or two; a `subPath` mount or an
-  environment variable needs a restart, which dexter offers for each workload.
+  follows by itself within a minute or two; a `subPath` mount, an environment
+  variable or an init container needs a restart, which dexter offers for each
+  workload.
   A Prometheus config is reloaded, as below.
 
 ## Prometheus · remove scrape jobs { #prometheus-remove-scrape-jobs }

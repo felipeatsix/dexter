@@ -28,7 +28,7 @@ func (r *run) consumers(ctx context.Context) error {
 	uses, err := consumers.Find(ctx, r.Kube, r.Namespace, r.ConfigMap, r.Key)
 	if err != nil {
 		p.Warn("could not list pods in %s: %v", r.Namespace, err)
-		p.Info("pods that read %s through env vars or a subPath mount only see the change after a restart", r.Key)
+		p.Info("pods that read %s through env vars, a subPath mount or an init container only see the change after a restart", r.Key)
 		return nil
 	}
 	if len(uses) == 0 {

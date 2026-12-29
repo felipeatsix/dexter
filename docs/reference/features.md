@@ -41,7 +41,9 @@ editors show a value as one quoted string full of `\n`), and the patch carries
 the ConfigMap's `resourceVersion`. After the patch, dexter lists the pods that
 use the key: a mounted file follows within a minute or two, while a `subPath`
 mount or an env var needs a restart, which dexter offers per workload
-(`[yes/NO]`; `--no-restart` only prints the commands).
+(`[yes/NO]`; `--no-restart` only prints the commands). An init container that
+reads the key needs one too, even from a mounted file, as it runs only when the
+pod starts; a sidecar (`restartPolicy: Always`) counts as any other container.
 
 **Reloading Prometheus**: dexter finds the Prometheus pods that mount the
 ConfigMap and waits until each one runs the new config, read back from
