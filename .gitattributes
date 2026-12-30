@@ -1,0 +1,3 @@
+# LF on every system: a Windows checkout with CRLF fails gofmt (make check)
+# and breaks the shell scripts, which run in Linux containers.
+* text=auto eol=lf

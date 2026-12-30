@@ -38,8 +38,28 @@ make check   # gofmt, go vet and go test: what CI runs on your pull request
 make fmt     # formats every Go file, when make check says some are not
 ```
 
-To try a change for real, run `./bin/dexter` against a local cluster (kind,
-minikube or k3d). Never try an unreleased dexter on a production cluster.
+To try a change for real, use the [sandbox](#sandbox), or run `./bin/dexter`
+against a local cluster of your own (kind, minikube or k3d). Never try an
+unreleased dexter on a production cluster.
+
+### Sandbox
+
+`compose.yaml` starts a throwaway Kubernetes cluster and a container with Go,
+`kubectl` and the editors, which builds dexter from your checkout. You only need
+Docker with Compose:
+
+```sh
+docker compose up -d --wait           # start it; the first time takes a few minutes
+docker exec -it dexter-dev dexter     # run dexter in it
+docker exec dexter-dev make install   # rebuild dexter after a code change
+docker compose down                   # stop it; the cluster and dexter's runs are kept
+docker compose down -v                # delete everything, for a fresh start
+```
+
+The `shop` namespace has a Service, two Deployments and a ConfigMap to edit, and
+`monitoring` has a Prometheus. In the sandbox dexter sees only this cluster:
+your own kubeconfig is never read, and your checkout is mounted read-only. The
+cluster's container runs privileged, as Kubernetes needs.
 
 ## Layout
 
@@ -70,6 +90,7 @@ internal/ui             shared styles and the step printer
 docs                    the documentation site (Zensical, zensical.toml); make docs previews it
 overrides               the site's template override: the social preview tags
 demo                    the demo recordings: VHS tapes, a throwaway cluster; see demo/README.md
+compose.yaml, dev       the sandbox to try a change in; see Sandbox above
 ```
 
 ## Making a change
