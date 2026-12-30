@@ -305,8 +305,8 @@ func writeProm(dir string, p FakeProm) {
 	_ = os.WriteFile(filepath.Join(dir, "prom.json"), b, 0o600)
 }
 
-// ForbidList makes the fake deny `get <resource>` ("namespaces" or
-// "configmaps") as RBAC would.
+// ForbidList makes the fake deny `get <resource>` ("namespaces",
+// "configmaps" or "pods") as RBAC would.
 func ForbidList(t *testing.T, dir, resource string) {
 	t.Helper()
 	if err := os.WriteFile(filepath.Join(dir, "forbid-"+resource), nil, 0o600); err != nil {
@@ -368,6 +368,10 @@ func SeedPods(t *testing.T, dir string, pods ...map[string]any) {
 }
 
 func fakePods(dir, ns string) int {
+	if _, err := os.Stat(filepath.Join(dir, "forbid-pods")); err == nil {
+		fmt.Fprintln(os.Stderr, `Error from server (Forbidden): pods is forbidden: User "me" cannot list resource "pods" in API group ""`)
+		return 1
+	}
 	p, ok := readProm(dir)
 	items := []any{}
 	if b, err := os.ReadFile(filepath.Join(dir, "pods.json")); err == nil {
