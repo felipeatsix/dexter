@@ -1,0 +1,80 @@
+# A sandbox to try dexter in: a throwaway Kubernetes cluster (k3s) and a
+# container with Go, kubectl and the editors, which builds this checkout.
+#
+#   docker compose up -d --wait              start it (the first time takes minutes)
+#   docker exec -it dexter-dev dexter        run dexter
+#   docker exec dexter-dev make install      rebuild it after a code change
+#   docker compose down                      stop it; the cluster and runs are kept
+#   docker compose down -v                   delete everything, for a fresh start
+#
+# Your own kubeconfig is never read: dexter sees only the dexter-dev context.
+name: dexter-dev
+
+services:
+  cluster:
+    image: rancher/k3s:v1.37.4-k3s1
+    # Fixed, so that a kept cluster finds its own node again.
+    hostname: dexter-dev
+    # A short kubelet sync, so pods see a changed ConfigMap in seconds.
+    command:
+      - server
+      - --tls-san=cluster
+      - --disable=traefik,metrics-server
+      - --kubelet-arg=sync-frequency=5s
+      - --write-kubeconfig=/kube/k3s.yaml
+    privileged: true # k3s runs containers itself
+    tmpfs: [/run, /var/run, /var/log, /var/lib/cni]
+    volumes:
+      - k3s:/var/lib/rancher/k3s
+      - k3s-node:/etc/rancher
+      - kubelet:/var/lib/kubelet
+      - kube:/kube
+    healthcheck:
+      test: [CMD, kubectl, --kubeconfig=/kube/k3s.yaml, get, --raw, /readyz]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+  dexter:
+    build: dev
+    container_name: dexter-dev
+    depends_on:
+      cluster:
+        condition: service_healthy
+    init: true
+    working_dir: /src
+    environment:
+      KUBECONFIG: /root/.kube/config
+      TERM: xterm-256color
+    volumes:
+      - .:/src:ro # read-only: root here must not leave files in your checkout
+      - home:/root # dexter's runs and settings, Go's build cache
+      - gomod:/go/pkg/mod
+      - kube:/kube:ro
+    # The objects to edit are only created once, so a restart keeps your edits.
+    command:
+      - sh
+      - -ec
+      - |
+        rm -f /tmp/ready
+        mkdir -p /root/.kube
+        sed -e 's#https://127.0.0.1:6443#https://cluster:6443#' -e 's/: default$$/: dexter-dev/' /kube/k3s.yaml >/root/.kube/config
+        chmod 600 /root/.kube/config
+        if ! kubectl -n shop get service api >/dev/null 2>&1; then
+          kubectl apply -f demo/cluster.yaml -f dev/shop.yaml
+        fi
+        make install
+        touch /tmp/ready
+        exec sleep infinity
+    healthcheck:
+      test: [CMD, test, -f, /tmp/ready]
+      interval: 2s
+      retries: 150
+
+volumes:
+  k3s:
+  k3s-node:
+  kubelet:
+  kube:
+  home:
+  gomod:
