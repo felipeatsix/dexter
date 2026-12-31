@@ -61,6 +61,24 @@ The `shop` namespace has a Service, two Deployments and a ConfigMap to edit, and
 your own kubeconfig is never read, and your checkout is mounted read-only. The
 cluster's container runs privileged, as Kubernetes needs.
 
+#### VS Code in the sandbox
+
+The sandbox comes with micro and vim. To have dexter open files in VS Code, we
+recommend its
+[Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+extension, rather than installing VS Code in the image: the container has no
+display to open it on.
+
+1. Start the sandbox, and install the extension in VS Code on your machine.
+2. From the Command Palette, run **Dev Containers: Attach to Running
+   Container...** and pick `dexter-dev`.
+3. In the window that opens, open a terminal and run `dexter`.
+4. On the home screen, press `e` and pick VS Code.
+
+Files open as tabs in that window; save and close the tab to go on in dexter.
+VS Code puts its `code` command on PATH only in that window's terminals: in a
+`docker exec` session, dexter shows VS Code as uninstalled and uses micro or vim.
+
 ## Layout
 
 What each package does:
