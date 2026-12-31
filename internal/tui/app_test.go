@@ -184,7 +184,7 @@ func TestNamespaceAndConfigMapLists(t *testing.T) {
 	kubetest.Seed(t, state, "compute", "prometheus-config", "prometheus.yml", "scrape_configs: []\n", "1")
 	kubetest.SeedData(t, state, "compute", "app-settings", map[string]string{"a": "1", "b": "2"}, "1")
 	kubetest.Seed(t, state, "monitoring", "other", "x", "y", "1")
-	send(t, m, tea.WindowSizeMsg{Width: 120, Height: 40})
+	send(t, m, tea.WindowSizeMsg{Width: 160, Height: 40})
 	openFeature(t, m, RemoveJobs)
 
 	view := m.View()

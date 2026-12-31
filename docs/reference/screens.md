@@ -10,6 +10,11 @@ it first, unless its patch is already applied. Leaving from the home screen runs
 random goodbye, now and then in the words of Dexter's Laboratory, which dexter is
 named after; leaving during a run keeps its output on screen.
 
+Every screen adapts to the size of the terminal. When the home screen does not
+fit, it first describes only the feature under the cursor, then replaces the
+banner and the panels with a line each, then leaves the descriptions out. Lists
+scroll, long rows end in `…`, and other long lines wrap.
+
 ## Editing files { #editing-files }
 
 "Object · edit spec", "ConfigMap · edit a key" and "Workload · edit a container"

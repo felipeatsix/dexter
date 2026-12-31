@@ -298,16 +298,19 @@ func newModel(k *kube.Client, version, baseDir string) *model {
 
 func (m *model) Init() tea.Cmd { return nil }
 
-// listHeight is how many picker rows fit on screen.
+// listHeight is a new picker's height, until fitPicker measures its screen.
 func (m *model) listHeight() int { return max(m.height-14, 3) }
 
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	next, cmd := m.update(msg)
+	m.fitPicker()
+	return next, cmd
+}
+
+func (m *model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
-		m.picker.setHeight(m.listHeight())
-		m.nsPicker.setHeight(m.listHeight())
-		m.objPicker.setHeight(m.listHeight())
 		return m, nil
 	case tea.KeyMsg:
 		if msg.String() == "ctrl+c" {
@@ -989,6 +992,18 @@ func runsCmd(baseDir string) tea.Cmd {
 // ---- views ----
 
 func (m *model) View() string {
+	body := m.content()
+	pad := lipgloss.NewStyle().Padding(padY/2, padX/2)
+	if lipgloss.Height(body) > m.innerHeight() {
+		body = fitHeight(body, max(m.height, 1))
+		pad = pad.Padding(0, padX/2)
+	}
+	return pad.Render(body)
+}
+
+// content is the screen at the terminal's width, before it is cut to its
+// height.
+func (m *model) content() string {
 	var body string
 	switch m.phase {
 	case phaseMenu:
@@ -1014,20 +1029,27 @@ func (m *model) View() string {
 	case phaseEditors:
 		body = m.viewEditors()
 	}
+	return fitWidth(body+m.messages(), m.innerWidth())
+}
+
+// messages are what a screen shows under it: what just happened, a warning, an
+// error.
+func (m *model) messages() string {
+	var s string
 	if m.done != "" && m.phase == phaseMenu {
 		if m.doneWarn {
-			body += "\n\n" + ui.Warning.Render("⚠ "+m.done)
+			s += "\n\n" + ui.Warning.Render("⚠ "+m.done)
 		} else {
-			body += "\n\n" + ui.Success.Render("✔ "+m.done)
+			s += "\n\n" + ui.Success.Render("✔ "+m.done)
 		}
 	}
 	if m.notice != "" {
-		body += "\n\n" + ui.Warning.Render("⚠ "+m.notice)
+		s += "\n\n" + ui.Warning.Render("⚠ "+m.notice)
 	}
 	if m.err != "" {
-		body += "\n\n" + ui.Danger.Render("✖ "+m.err)
+		s += "\n\n" + ui.Danger.Render("✖ "+m.err)
 	}
-	return lipgloss.NewStyle().Padding(1, 2).Render(body)
+	return s
 }
 
 func (m *model) contextLine() string {
@@ -1035,18 +1057,71 @@ func (m *model) contextLine() string {
 		ui.Accent.Render("every action runs against this context")
 }
 
+// menuLayout is how much the home screen shows.
+type menuLayout struct {
+	banner bool // the banner and the panels, else a line for each
+	descs  int  // the features described: descAll, descCursor or descNone
+}
+
+const (
+	descAll = iota
+	descCursor
+	descNone
+)
+
+// menuLayouts go from the fullest to the smallest.
+var menuLayouts = []menuLayout{{true, descAll}, {true, descCursor}, {false, descCursor}, {false, descNone}}
+
+// viewMenu is the home screen in the fullest layout that fits the terminal.
 func (m *model) viewMenu() string {
+	for _, l := range menuLayouts {
+		if m.menuFits(l) {
+			return m.renderMenu(l, m.menuCursor)
+		}
+	}
+	return m.renderMenu(menuLayouts[len(menuLayouts)-1], m.menuCursor)
+}
+
+// menuFits tries every cursor position, so that moving the cursor to a longer
+// description never changes the layout.
+func (m *model) menuFits(l menuLayout) bool {
+	if l.banner && lipgloss.Width(m.menuHead(l)) > m.innerWidth() {
+		return false
+	}
+	for i := range features {
+		if lipgloss.Height(fitWidth(m.renderMenu(l, i)+m.messages(), m.innerWidth())) > m.innerHeight() {
+			return false
+		}
+		if l.descs != descCursor {
+			break // the same height at every position
+		}
+	}
+	return true
+}
+
+func (m *model) menuHead(l menuLayout) string {
+	about := ui.Dim.Render("Kubernetes chores, done carefully · " + m.version)
+	if l.banner {
+		return m.besidePanel(ui.Title.Render(strings.Join(banner, "\n")) + "\n" + about)
+	}
+	return ui.Title.Render("dexter") + " " + about + "\n" +
+		ui.Dim.Render(fmt.Sprintf("editor: %s · runs: %d pending, %d to roll back", m.editor.Name, m.pendingRuns, m.rollbackRuns))
+}
+
+func (m *model) renderMenu(l menuLayout, at int) string {
 	var b strings.Builder
-	head := ui.Title.Render(strings.Join(banner, "\n")) + "\n" + ui.Dim.Render("Kubernetes chores, done carefully · "+m.version)
-	b.WriteString(m.besidePanel(head) + "\n\n")
+	b.WriteString(m.menuHead(l) + "\n\n")
 	b.WriteString(m.contextLine() + "\n\n")
 	b.WriteString(ui.Bold.Render("What do you want to do?") + "\n\n")
 	for i, f := range features {
 		cursor, title := "  ", ui.Job.Render(f.title)
-		if i == m.menuCursor {
+		if i == at {
 			cursor, title = ui.Cursor.Render("❯ "), ui.Job.Bold(true).Render(f.title)
 		}
 		b.WriteString(cursor + title + "\n")
+		if l.descs == descNone || l.descs == descCursor && i != at {
+			continue
+		}
 		desc := ui.Dim.Width(max(m.width-10, 20)).Render(f.desc)
 		b.WriteString(lipgloss.NewStyle().MarginLeft(4).Render(desc) + "\n")
 	}
@@ -1191,11 +1266,17 @@ func (m *model) viewRuns() string {
 			"no pending runs to resume", "resume"
 	}
 	b.WriteString(ui.Title.Render(title) + "\n")
-	b.WriteString(ui.Dim.Render(about+" · runs from "+m.baseDir) + "\n\n")
+	about = ui.Dim.Render(about + " · runs from " + m.baseDir)
+	help := ui.Accent.Render("↑/↓ move · enter " + verb + " · esc back · ctrl+c exit")
+	b.WriteString(about + "\n\n")
 	if len(m.runs) == 0 {
 		b.WriteString(ui.Dim.Render(none) + "\n")
 	}
-	visible := max(m.height-14, 3)
+	// The runs leave at least 5 lines, if there is room, to what the selected
+	// one changed. The other 5 lines are the title, the label and blanks.
+	room := m.innerHeight() - 5 - lipgloss.Height(fitWidth(about, m.innerWidth())) -
+		lipgloss.Height(fitWidth(help+m.messages(), m.innerWidth()))
+	visible := min(max(room-5, 3), len(m.runs))
 	start := 0
 	if m.runCursor >= visible {
 		start = m.runCursor - visible + 1
@@ -1227,11 +1308,18 @@ func (m *model) viewRuns() string {
 			label = "this run changes:"
 		}
 		b.WriteString("\n" + ui.Dim.Render(label) + "\n")
-		for _, it := range sel.Items {
+		items, more := sel.Items, 0
+		if fit := max(room-visible, 1); len(items) > fit {
+			items, more = items[:fit-1], len(items)-fit+1
+		}
+		for _, it := range items {
 			b.WriteString("  " + ui.Dim.Render("• "+it) + "\n")
 		}
+		if more > 0 {
+			b.WriteString("  " + ui.Dim.Render(fmt.Sprintf("… and %d more", more)) + "\n")
+		}
 	}
-	b.WriteString("\n" + ui.Accent.Render("↑/↓ move · enter "+verb+" · esc back · ctrl+c exit"))
+	b.WriteString("\n" + help)
 	return b.String()
 }
 
