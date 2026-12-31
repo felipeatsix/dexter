@@ -4,6 +4,8 @@
 // A ConfigMap mounted as a volume is updated in the pod by the kubelet within
 // a minute or two (the app must still re-read the file). A key mounted with
 // subPath, or used through env or envFrom, only changes when the pod restarts.
+// So does whatever an init container read: it runs once, when the pod starts,
+// unless it is a sidecar (restartPolicy Always), which keeps running.
 package consumers
 
 import (
@@ -47,33 +49,39 @@ type podList struct {
 					} `json:"sources"`
 				} `json:"projected"`
 			} `json:"volumes"`
-			Containers []struct {
-				Name         string `json:"name"`
-				VolumeMounts []struct {
-					Name      string `json:"name"`
-					MountPath string `json:"mountPath"`
-					SubPath   string `json:"subPath"`
-				} `json:"volumeMounts"`
-				Env []struct {
-					Name      string `json:"name"`
-					ValueFrom *struct {
-						ConfigMapKeyRef *struct {
-							Name string `json:"name"`
-							Key  string `json:"key"`
-						} `json:"configMapKeyRef"`
-					} `json:"valueFrom"`
-				} `json:"env"`
-				EnvFrom []struct {
-					ConfigMapRef *struct {
-						Name string `json:"name"`
-					} `json:"configMapRef"`
-				} `json:"envFrom"`
-			} `json:"containers"`
+			Containers     []container `json:"containers"`
+			InitContainers []container `json:"initContainers"`
 		} `json:"spec"`
 		Status struct {
 			Phase string `json:"phase"`
 		} `json:"status"`
 	} `json:"items"`
+}
+
+type container struct {
+	Name         string `json:"name"`
+	VolumeMounts []struct {
+		Name      string `json:"name"`
+		MountPath string `json:"mountPath"`
+		SubPath   string `json:"subPath"`
+	} `json:"volumeMounts"`
+	Env []struct {
+		Name      string `json:"name"`
+		ValueFrom *struct {
+			ConfigMapKeyRef *struct {
+				Name string `json:"name"`
+				Key  string `json:"key"`
+			} `json:"configMapKeyRef"`
+		} `json:"valueFrom"`
+	} `json:"env"`
+	EnvFrom []struct {
+		ConfigMapRef *struct {
+			Name string `json:"name"`
+		} `json:"configMapRef"`
+	} `json:"envFrom"`
+	// RestartPolicy is Always for an init container that keeps running next
+	// to the others: a sidecar.
+	RestartPolicy string `json:"restartPolicy"`
 }
 
 type cmVol struct {
@@ -141,8 +149,13 @@ func Find(ctx context.Context, k *kube.Client, namespace, configMap, key string)
 				}
 			}
 		}
-		for _, c := range p.Spec.Containers {
+		inits := len(p.Spec.InitContainers)
+		for i, c := range append(p.Spec.InitContainers, p.Spec.Containers...) {
+			finished := i < inits && c.RestartPolicy != "Always"
 			add := func(how string, live bool) {
+				if finished {
+					how, live = "init container, "+how, false
+				}
 				uses = append(uses, Use{Pod: p.Metadata.Name, Container: c.Name, How: how, Live: live, Owner: owner})
 			}
 			for _, m := range c.VolumeMounts {
