@@ -306,7 +306,7 @@ func writeProm(dir string, p FakeProm) {
 }
 
 // ForbidList makes the fake deny `get <resource>` ("namespaces",
-// "configmaps" or "pods") as RBAC would.
+// "configmaps", "pods" or "services") as RBAC would.
 func ForbidList(t *testing.T, dir, resource string) {
 	t.Helper()
 	if err := os.WriteFile(filepath.Join(dir, "forbid-"+resource), nil, 0o600); err != nil {

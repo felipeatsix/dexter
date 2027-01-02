@@ -88,8 +88,15 @@ The pipeline is the same, with these differences:
     warns if no pod matches the new selector, or none is ready (unless
     `publishNotReadyAddresses` is set), but never blocks: you may change a Service
     before its pods exist. An `ExternalName` Service and a removed selector are
-    not checked. The server dry run checks the rest: the schema, fields that
-    cannot change, admission webhooks.
+    not checked. When an Ingress's rules or default backend change, dexter checks
+    that the Service of every backend exists and has the port, by number or by
+    name. It warns about each one that does not, and says which were already so
+    before your edit, but never blocks: you may change an Ingress before its
+    Service exists. What visitors then get depends on the Ingress controller, and
+    some also accept a Service's `targetPort`. For an `ExternalName` Service only
+    its existence is checked; `resource` backends and the AWS load balancer
+    controller's `use-annotation` port are not checked. The server dry run checks
+    the rest: the schema, fields that cannot change, admission webhooks.
 - **Patch**: a JSON patch of the paths you changed only, each tested for the
     value dexter read, or for still being absent if you add it: a change to a
     path you edit makes the patch fail, a change elsewhere (a label someone else

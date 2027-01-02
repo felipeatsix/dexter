@@ -17,8 +17,9 @@ are left out, and Secrets are never offered.
 
 - **Checks:** the file holds only labels, annotations and the spec, and a
   CronJob's schedule and time zone parse. For a Service's new selector, dexter
-  says how many pods it matches, and warns if there are none. The dry run checks
-  the rest: the schema, fields that cannot change, admission webhooks.
+  says how many pods it matches, and warns if there are none. For an Ingress's
+  new routing, it warns if a Service or port it points to does not exist. The dry
+  run checks the rest: the schema, fields that cannot change, admission webhooks.
 - **Apply:** dexter says what applying does for that kind: a Service's
   selector or port change takes effect at once, a switch to or from
   `LoadBalancer` allocates or releases an address, an HPA may scale at once, a
