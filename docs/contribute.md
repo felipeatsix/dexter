@@ -44,12 +44,21 @@ dexter grows one careful chore at a time, and help is welcome.
 
 ## Working on dexter
 
-You only need Go: the tests use a fake `kubectl`, so no cluster is needed.
+You need Go, and Docker to try your change: the repository comes with a sandbox,
+a throwaway cluster with dexter built from your checkout.
 
 ```sh
 git clone https://github.com/<you>/dexter && cd dexter
 make check   # gofmt, go vet and the tests: what CI runs on your pull request
+
+docker compose up -d --wait         # start the sandbox
+docker exec -it dexter-dev dexter   # try your change in it
 ```
+
+Trying a change by hand in the
+[sandbox](https://github.com/felipeatsix/dexter/blob/main/CONTRIBUTING.md#sandbox)
+is required before a pull request is merged, unless it cannot affect dexter,
+like a fix to these pages.
 
 A new feature reuses dexter's [pipeline](how-it-works.md), so most of the work
 is what it changes and what it checks. The

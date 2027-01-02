@@ -82,4 +82,6 @@ If the generic edit is left with no kind, ask the user whether to remove the fea
 ## 6. Report
 
 Say what the feature does, which kinds left the generic edit (or that none did), what was tested and what was not
-(nothing here runs against a real cluster: suggest one manual run on a dev cluster). Do not commit unless asked.
+(the tests never run against a real cluster). Ask the user to try the feature by hand in the sandbox ("Sandbox" in
+`CONTRIBUTING.md`): a pull request requires it. If the sandbox has nothing to try it on, add that to `dev/shop.yaml`.
+Do not commit unless asked.
