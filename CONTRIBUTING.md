@@ -56,10 +56,11 @@ docker compose down                   # stop it; the cluster and dexter's runs a
 docker compose down -v                # delete everything, for a fresh start
 ```
 
-The `shop` namespace has a Service, two Deployments and a ConfigMap to edit, and
-`monitoring` has a Prometheus. In the sandbox dexter sees only this cluster:
-your own kubeconfig is never read, and your checkout is mounted read-only. The
-cluster's container runs privileged, as Kubernetes needs.
+The `shop` namespace has an Ingress, a Service, two Deployments and a ConfigMap
+to edit, and `monitoring` has a Prometheus. No Ingress controller runs, so the
+Ingress can be edited but serves nothing. In the sandbox dexter sees only this
+cluster: your own kubeconfig is never read, and your checkout is mounted
+read-only. The cluster's container runs privileged, as Kubernetes needs.
 
 #### VS Code in the sandbox
 

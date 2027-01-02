@@ -1,5 +1,5 @@
-# What compose.yaml adds to demo/cluster.yaml: a Service for "Object · edit
-# spec", and a second app its selector can be pointed at.
+# What compose.yaml adds to demo/cluster.yaml: a Service and an Ingress for
+# "Object · edit spec", and a second app the Service's selector can be pointed at.
 apiVersion: v1
 kind: Service
 metadata:
@@ -13,6 +13,33 @@ spec:
   ports:
     - name: http
       port: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+  namespace: shop
+  labels:
+    app: shop
+spec:
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 80
+          - path: /v2
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  name: http
 ---
 apiVersion: apps/v1
 kind: Deployment

@@ -15,8 +15,8 @@
 - For "edit a container": `get` and `patch` on the workload, and to check
     references, `get` on the ConfigMaps and Secrets its env reads.
 - For "Object · edit spec": `list`, `get` and `patch` on the kind you edit, and
-    to check a Service's new selector, `list` on `pods`; without it dexter says so
-    and goes on.
+    to check a Service's new selector, `list` on `pods`, or an Ingress's backends,
+    `list` on `services`; without it dexter says so and goes on.
 - Optional: `promtool` (`brew install prometheus`) for the syntax check.
 
 ## Flags { #flags }

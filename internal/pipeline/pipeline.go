@@ -532,6 +532,9 @@ func (r *run) checks(ctx context.Context, managedBy []string, orig, updated, ori
 	if r.isObject() && !r.printChecks(r.selectorChecks(ctx, orig, updated)) {
 		ok = false
 	}
+	if r.isObject() && !r.printChecks(r.backendChecks(ctx, orig, updated)) {
+		ok = false
+	}
 	r.textDiff(origPath, newPath)
 	if hints := managedBy; len(hints) > 0 {
 		p.Warn("this %s looks managed by another tool; it may undo this change on its next sync:", r.t.kindName())
