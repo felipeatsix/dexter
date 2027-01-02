@@ -23,9 +23,10 @@ report a security problem, don't open an issue: see [SECURITY.md](SECURITY.md).
 
 ## Set up
 
-You need git and Go, at the version in `go.mod` (Go 1.21 or later downloads
-that version for you). Nothing else: the tests run against a fake `kubectl`, so
-you need neither a cluster nor `kubectl` to work on dexter.
+You need git, Go at the version in `go.mod` (Go 1.21 or later downloads that
+version for you), and Docker with Compose for the [sandbox](#sandbox), where you
+try your change. You need neither a cluster of your own nor `kubectl`: the
+sandbox has both, and the tests run against a fake `kubectl`.
 
 1. Fork the repository on GitHub and clone your fork.
 2. Create a branch from `main`, for example `git switch -c fix-resume-message`.
@@ -38,9 +39,10 @@ make check   # gofmt, go vet and go test: what CI runs on your pull request
 make fmt     # formats every Go file, when make check says some are not
 ```
 
-To try a change for real, use the [sandbox](#sandbox), or run `./bin/dexter`
-against a local cluster of your own (kind, minikube or k3d). Never try an
-unreleased dexter on a production cluster.
+Try your change by hand in the [sandbox](#sandbox) before you open a pull
+request: [Making a change](#making-a-change) says how. You can also run
+`./bin/dexter` against a local cluster of your own (kind, minikube or k3d), but
+never try an unreleased dexter on a production cluster.
 
 ### Sandbox
 
@@ -119,6 +121,12 @@ compose.yaml, dev       the sandbox to try a change in; see Sandbox above
 - **Tests**: add or update tests for what you change. Code that talks to a
   cluster is tested with the fake kubectl in `internal/kube/kubetest`. TUI tests
   reach menu entries with `openFeature`, never by counting key presses.
+- **Hand testing**: required for every change to what dexter does. Rebuild dexter
+  in the [sandbox](#sandbox), then use what you changed as a user would, up to
+  the end of the run. Try a case that should warn or be refused too. If the
+  sandbox has nothing to try your change on, add it to `dev/shop.yaml` and create
+  it with `docker exec dexter-dev kubectl apply -f dev/shop.yaml`. Only a change
+  that cannot affect dexter, such as docs, tests or CI, can skip this.
 - **Docs**: the [documentation site](https://felipeatsix.github.io/dexter/),
   built from `docs/`, is the users' reference; the README only introduces
   dexter. When you change what users see or need (a feature, a flag, the RBAC
@@ -203,7 +211,9 @@ whatever helps you.
 1. Push your branch to your fork and open a pull request against `main`.
    Open it as a draft if you want early feedback on unfinished work.
 2. Fill in the template: what changes and why, the issue it closes
-   (`Closes #123`), and how you tested it.
+   (`Closes #123`), and how you tested it, with what you tried in the sandbox
+   and what dexter said. The checklist asks you to confirm the sandbox test: a
+   pull request that needs it is not merged without it.
 3. CI runs `make check`. On your first pull request, a maintainer may have to
    approve the run before it starts.
 
